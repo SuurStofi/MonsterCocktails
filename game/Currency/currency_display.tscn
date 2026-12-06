@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3 uid="uid://crece3mfrheu1"]
+
+[ext_resource type="Script" uid="uid://cb2o27e17p6ik" path="res://Currency/currency_display.gd" id="1_2kfmv"]
+[ext_resource type="Texture2D" uid="uid://0vpnhs1wbas1" path="res://images/monetka.png" id="2_gkb4n"]
+
+[node name="CurrencyDisplay" type="CanvasLayer"]
+script = ExtResource("1_2kfmv")
+coin_texture = ExtResource("2_gkb4n")

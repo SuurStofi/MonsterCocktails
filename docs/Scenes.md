@@ -82,4 +82,3 @@ Scene transition helpers (autoloads)
 - `res://SceneInOut.gd` — camera zoom-in/zoom-out transition service.
 
 Notes on the Menu snapshot project
-- The CryptoCatchers (Menu) snapshot mirrors most scenes under `Monster-Cocktails-Menu/cryptocatchers-...` with similar scripts and flows. Prefer the Main project for active development and testing.

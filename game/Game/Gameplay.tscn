@@ -1,0 +1,760 @@
+[gd_scene load_steps=65 format=3 uid="uid://6nq57lres588"]
+
+[ext_resource type="Texture2D" uid="uid://bu8hs0kyw4k36" path="res://dependencies/ParallaxBG-1/sky-1.png" id="1_g666j"]
+[ext_resource type="Texture2D" uid="uid://tq5o6kj0jest" path="res://dependencies/ParallaxBG-1/bg-2.png" id="2_s4q73"]
+[ext_resource type="Texture2D" uid="uid://plwieit6y4aj" path="res://dependencies/world/sun/sun3.png" id="2_st1a7"]
+[ext_resource type="Script" uid="uid://4msjxune84g4" path="res://sun.gd" id="3_qmjst"]
+[ext_resource type="Texture2D" uid="uid://bj3naxbmkqblt" path="res://dependencies/ParallaxBG-1/bg-3.png" id="3_uaptj"]
+[ext_resource type="Texture2D" uid="uid://cwou3lrsd80n8" path="res://dependencies/ParallaxBG-1/cactuses-4.png" id="4_fof2l"]
+[ext_resource type="Texture2D" uid="uid://cuqinfoq3bwfh" path="res://dependencies/ParallaxBG-1/main-5.png" id="5_uaptj"]
+[ext_resource type="Texture2D" uid="uid://brgomor7nprj6" path="res://dependencies/ParallaxBG-1/main-blank.png" id="6_3iqnk"]
+[ext_resource type="Texture2D" uid="uid://t2rngefrec15" path="res://dependencies/main_character_animation/Static.png" id="7_2utpd"]
+[ext_resource type="Texture2D" uid="uid://bgeamjwgiqdhg" path="res://dependencies/main_character_animation/blinking1.png" id="8_3iqnk"]
+[ext_resource type="Texture2D" uid="uid://ovj47dawfcb7" path="res://dependencies/main_character_animation/blinking2.png" id="9_e8lge"]
+[ext_resource type="Texture2D" uid="uid://ds1owctl07s3q" path="res://dependencies/main_character_animation/run without hook/run 1.png" id="10_wb3so"]
+[ext_resource type="Texture2D" uid="uid://b585odjbqwul6" path="res://dependencies/main_character_animation/Static without hook.png" id="11_e8lge"]
+[ext_resource type="Texture2D" uid="uid://c0ii25yjrlir4" path="res://dependencies/main_character_animation/run without hook/run 2.png" id="11_uljme"]
+[ext_resource type="Texture2D" uid="uid://cdr7x53xkju6s" path="res://dependencies/main_character_animation/run without hook/run 3.png" id="12_5uxlv"]
+[ext_resource type="Script" uid="uid://de8gehe5fybbq" path="res://Game/player_improved.gd" id="12_6rt0o"]
+[ext_resource type="Texture2D" uid="uid://dh40aeuxxv0ib" path="res://dependencies/main_character_animation/run without hook/run 4.png" id="13_fupvn"]
+[ext_resource type="Texture2D" uid="uid://bih580hi7lwse" path="res://dependencies/main_character_animation/run with hook/run 1 hook.png" id="16_fupvn"]
+[ext_resource type="Texture2D" uid="uid://dwuuuwi5sefmn" path="res://dependencies/main_character_animation/run with hook/run 2 hook.png" id="17_kbqrn"]
+[ext_resource type="Texture2D" uid="uid://dh2vwpinst5j5" path="res://dependencies/main_character_animation/run with hook/run 3 hook.png" id="18_6h6wj"]
+[ext_resource type="Texture2D" uid="uid://cqgndvly68iv7" path="res://dependencies/main_character_animation/run with hook/run 4 hook.png" id="19_ffea2"]
+[ext_resource type="Texture2D" uid="uid://bcc5xept2w84l" path="res://dependencies/controls/unpressed/Left_Button.png" id="21_mmta7"]
+[ext_resource type="Texture2D" uid="uid://bdn2l8povi672" path="res://dependencies/controls/pressed/Left_Button.png" id="22_7v66h"]
+[ext_resource type="Texture2D" uid="uid://brrply0rg7as8" path="res://dependencies/controls/unpressed/Right_Button.png" id="23_ixv5c"]
+[ext_resource type="Texture2D" uid="uid://dh6043vste0aq" path="res://dependencies/controls/pressed/Right_Button.png" id="24_qmjst"]
+[ext_resource type="Script" uid="uid://cqhnwkpb703ct" path="res://Game/ui_root.gd" id="25_6rt0o"]
+[ext_resource type="Texture2D" uid="uid://ctcwth7eqp6sn" path="res://dependencies/controls/unpressed/Jump_Button.png" id="25_st1a7"]
+[ext_resource type="Texture2D" uid="uid://bupise8ovg0hd" path="res://dependencies/controls/pressed/Jump_Button.png" id="26_bigfn"]
+[ext_resource type="Texture2D" uid="uid://c1py7rf8j0w8t" path="res://dependencies/controls/unpressed/Stop_Button.png" id="27_jyyli"]
+[ext_resource type="Texture2D" uid="uid://dgwhihtx3l4rk" path="res://dependencies/controls/pressed/Stop_Button.png" id="28_itxg3"]
+[ext_resource type="Texture2D" uid="uid://cf26eem5wk45f" path="res://dependencies/controls/unpressed/Attack_Button.png" id="29_jhvpf"]
+[ext_resource type="Texture2D" uid="uid://3xmn6pdj00ad" path="res://dependencies/controls/pressed/Attack_Button.png" id="30_bc8a7"]
+[ext_resource type="Texture2D" uid="uid://ban5u0b811cyn" path="res://dependencies/world/world-end-1.png" id="33_qmjst"]
+[ext_resource type="Texture2D" uid="uid://37qefvrjp83g" path="res://dependencies/world/world-end-2.png" id="34_st1a7"]
+[ext_resource type="Script" uid="uid://crhej43lughks" path="res://pause_ui.gd" id="35_bc8a7"]
+[ext_resource type="Texture2D" uid="uid://jsbxatc8c4si" path="res://dependencies/controls/unpressed/Continue_Button.png" id="36_83a62"]
+[ext_resource type="Texture2D" uid="uid://bag0eaxdkydw5" path="res://dependencies/controls/pressed/Continue_Button.png" id="37_iagg8"]
+[ext_resource type="Texture2D" uid="uid://cbuoc53b5ffw3" path="res://dependencies/controls/unpressed/Return_Button.png" id="38_ignky"]
+[ext_resource type="Texture2D" uid="uid://d16d3fblaedxt" path="res://dependencies/controls/unpressed/unp.png" id="39_7npqc"]
+[ext_resource type="Texture2D" uid="uid://chwa0gdyhaywy" path="res://dependencies/controls/pressed/Return_Button.png" id="39_xjhhg"]
+[ext_resource type="Texture2D" uid="uid://uy4c7dnfsyy4" path="res://dependencies/monsters/monster_1/monster_1.png" id="40_83a62"]
+[ext_resource type="Texture2D" uid="uid://rapdpueyivlk" path="res://dependencies/controls/pressed/unp copy.png" id="40_jgvi7"]
+[ext_resource type="Texture2D" uid="uid://dx5jtaitsy73a" path="res://dependencies/monsters/monster_2/monster_2.png" id="41_ignky"]
+[ext_resource type="Script" uid="uid://b01q8qjoq5ctf" path="res://Game/monsters.gd" id="42_75rka"]
+[ext_resource type="Texture2D" uid="uid://cni78pcob2dob" path="res://dependencies/monsters/monster_3/monster_3.png" id="42_xjhhg"]
+[ext_resource type="Script" uid="uid://bospf5h46fpij" path="res://Game/camera_2d.gd" id="43_6rt0o"]
+[ext_resource type="FontFile" uid="uid://cxeueg6ojk2jg" path="res://font/ComicSansMS.ttf" id="44_65xsl"]
+[ext_resource type="Script" uid="uid://b27sb5beli3rr" path="res://Game/start_text_ui.gd" id="44_322ko"]
+[ext_resource type="Texture2D" uid="uid://duddl0xxtiu2q" path="res://dependencies/CatchEmAll.png" id="44_jgvi7"]
+[ext_resource type="Texture2D" uid="uid://df7bqbbv1k5ju" path="res://dependencies/monsters/monster_4/Orange-Monster.png" id="45_75rka"]
+[ext_resource type="Texture2D" uid="uid://dks40hrh7blc6" path="res://dependencies/world/TheBox.png" id="52_65xsl"]
+[ext_resource type="Script" uid="uid://omqoh2w5yrb1" path="res://Game/monster_counter_system.gd" id="53_gepfb"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_2utpd"]
+radius = 36.77585
+height = 90.0
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_kbqrn"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_2utpd")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_3iqnk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_e8lge")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_3iqnk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_2utpd")
+}],
+"loop": true,
+"name": &"blink",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_2utpd")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_e8lge")
+}],
+"loop": true,
+"name": &"idle_attack",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("16_fupvn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_kbqrn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_6h6wj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_ffea2")
+}],
+"loop": true,
+"name": &"run",
+"speed": 24.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_wb3so")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_uljme")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_5uxlv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_fupvn")
+}],
+"loop": true,
+"name": &"run_attack",
+"speed": 24.0
+}]
+
+[sub_resource type="LabelSettings" id="LabelSettings_u7mdp"]
+font_size = 255
+outline_size = 30
+outline_color = Color(0, 0, 0, 1)
+shadow_size = 0
+
+[sub_resource type="LabelSettings" id="LabelSettings_gepfb"]
+font_size = 126
+outline_size = 45
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_v26ma"]
+font_size = 51
+outline_size = 25
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_h00on"]
+font = ExtResource("44_65xsl")
+font_size = 86
+outline_size = 40
+outline_color = Color(0.30980393, 0.30980393, 0.30980393, 1)
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_u7mdp"]
+radius = 31.0
+height = 72.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_kwefq"]
+radius = 35.0
+height = 90.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_umssd"]
+radius = 47.857178
+height = 112.857056
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_7npqc"]
+radius = 26.53064
+height = 75.51019
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_y5s7g"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gepfb"]
+size = Vector2(1339.2837, 680.5024)
+
+[node name="Node2D" type="Node2D"]
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+layer = -50
+scale = Vector2(1.5, 1.5)
+transform = Transform2D(1.5, 0, 0, 1.5, 0, 0)
+follow_viewport_enabled = true
+
+[node name="sky" type="Parallax2D" parent="ParallaxBackground"]
+scale = Vector2(1.3600004, 0.94666666)
+scroll_scale = Vector2(0.9, 0.9)
+scroll_offset = Vector2(88, -12.666676)
+
+[node name="skytexture" type="Sprite2D" parent="ParallaxBackground/sky"]
+position = Vector2(2348.6956, 271)
+scale = Vector2(0.40944922, 0.28192618)
+texture = ExtResource("1_g666j")
+
+[node name="sun" type="Parallax2D" parent="ParallaxBackground"]
+scroll_scale = Vector2(0.6, 0.6)
+scroll_offset = Vector2(1081, 124.00001)
+
+[node name="Sun" type="Sprite2D" parent="ParallaxBackground/sun"]
+position = Vector2(299.00003, 125)
+scale = Vector2(0.119614, 0.119614)
+texture = ExtResource("2_st1a7")
+script = ExtResource("3_qmjst")
+rotation_speed = 10.0
+
+[node name="bg2" type="Parallax2D" parent="ParallaxBackground"]
+scale = Vector2(1.28, 1)
+scroll_scale = Vector2(0.75, 0.75)
+scroll_offset = Vector2(88, -42)
+
+[node name="bg2texture" type="Sprite2D" parent="ParallaxBackground/bg2"]
+position = Vector2(2082.3398, 433)
+scale = Vector2(0.3607558, 0.28536582)
+texture = ExtResource("2_s4q73")
+
+[node name="bg1" type="Parallax2D" parent="ParallaxBackground"]
+scale = Vector2(1.12, 1)
+scroll_scale = Vector2(0.7, 0.7)
+scroll_offset = Vector2(88, -42)
+
+[node name="bg1texture" type="Sprite2D" parent="ParallaxBackground/bg1"]
+position = Vector2(2362.964, 427.25)
+scale = Vector2(0.4118274, 0.2943848)
+texture = ExtResource("3_uaptj")
+
+[node name="cactus" type="Parallax2D" parent="ParallaxBackground"]
+scroll_scale = Vector2(0.68, 0.68)
+scroll_offset = Vector2(197, -42)
+
+[node name="cactustexture" type="Sprite2D" parent="ParallaxBackground/cactus"]
+position = Vector2(2606.4026, 468.3333)
+scale = Vector2(0.45977402, 0.36288413)
+texture = ExtResource("4_fof2l")
+
+[node name="MainPlatform" type="StaticBody2D" parent="."]
+position = Vector2(349.00003, 865)
+scale = Vector2(1.5, 1.389)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="MainPlatform"]
+position = Vector2(2396.968, -6)
+scale = Vector2(0.44183868, 0.3150107)
+texture = ExtResource("5_uaptj")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="MainPlatform"]
+position = Vector2(1743.3916, -5)
+scale = Vector2(-14.859978, 0.7483617)
+polygon = PackedVector2Array(142.06357, 94.8739, 142.75224, -1006.33057, 118.98696, -1030.3811, 126.69769, -531.09045, 118.173676, -183.79956, 116.19969, -75.09082, 112.82085, -77.502625, 106.84741, -61.46759, 94.707855, -64.14014, 81.026764, -50.777588, 70.04335, -45.432617, 55.398796, -53.450073, 44.800766, -48.105103, 35.551575, -56.12262, 25.531624, -53.450073, 15.704361, -58.795105, -8.767456, -50.777588, -17.986237, -28.913635, -44.608063, -45.432617, -54.82071, -29.397583, -98.36897, -42.76007, -116.19293, -33.40631, -140.37572, -54.786377, -153.86412, -30.733826, -173.42229, -30.733826, -194.29877, -21.217407, -200.98337, -51.040222, -204.30325, -214.58435, -212.15433, -533.97656, -206.98271, -1044.8115, -230.1057, -1049.6217, -228.33221, 117.59015)
+
+[node name="Sprite2D2" type="Sprite2D" parent="MainPlatform"]
+position = Vector2(3016.8838, 151.99998)
+scale = Vector2(0.55596375, -0.4230397)
+texture = ExtResource("6_3iqnk")
+
+[node name="world-end-sprite" type="Sprite2D" parent="MainPlatform"]
+position = Vector2(-106.48267, -239.7408)
+scale = Vector2(0.23430544, 0.20957758)
+texture = ExtResource("33_qmjst")
+
+[node name="world-end-sprite2" type="Sprite2D" parent="MainPlatform"]
+position = Vector2(4856, -231.82144)
+scale = Vector2(0.2268282, 0.22100008)
+texture = ExtResource("34_st1a7")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(960, 545)
+script = ExtResource("43_6rt0o")
+player_path = NodePath("../Player")
+follow_smooth = 5.8
+jump_look_up = 90.0
+use_limits = true
+level_rect = Rect2(0, 0, 7800, 1100)
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(504, 414)
+scale = Vector2(1.5, 1.5)
+collision_mask = 8
+script = ExtResource("12_6rt0o")
+left_button_path = NodePath("../MainUI/UIRoot/Left_Button")
+right_button_path = NodePath("../MainUI/UIRoot/Right_Button")
+jump_button_path = NodePath("../MainUI/UIRoot/Jump_Button")
+attack_button_path = NodePath("../MainUI/UIRoot/Attack_Button")
+stop_button_path = NodePath("../MainUI/UIRoot/Stop_Button")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+z_index = 1
+position = Vector2(-1.9999847, 0.7947998)
+scale = Vector2(0.9517116, 1)
+shape = SubResource("CapsuleShape2D_2utpd")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Player"]
+position = Vector2(8.500015, -13.693237)
+scale = Vector2(0.22925766, 0.22925764)
+sprite_frames = SubResource("SpriteFrames_kbqrn")
+animation = &"run"
+
+[node name="MainUI" type="CanvasLayer" parent="."]
+layer = 65
+
+[node name="UIRoot" type="Control" parent="MainUI"]
+z_index = 5
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("25_6rt0o")
+
+[node name="Left_Button" type="TextureButton" parent="MainUI/UIRoot"]
+z_index = 5
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.019000001
+anchor_top = 0.799
+anchor_right = 0.21000001
+anchor_bottom = 0.96700007
+offset_left = 0.51999664
+offset_top = 0.079956055
+offset_right = -0.8829956
+offset_bottom = -0.18408203
+grow_vertical = 0
+pivot_offset = Vector2(24, 24)
+action_mode = 0
+texture_normal = ExtResource("21_mmta7")
+texture_pressed = ExtResource("22_7v66h")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Right_Button" type="TextureButton" parent="MainUI/UIRoot"]
+z_index = 5
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.22700001
+anchor_top = 0.799
+anchor_right = 0.40800002
+anchor_bottom = 0.9710001
+offset_left = -0.84002686
+offset_top = 0.079956055
+offset_right = -0.51708984
+offset_bottom = -0.056030273
+grow_vertical = 0
+action_mode = 0
+texture_normal = ExtResource("23_ixv5c")
+texture_pressed = ExtResource("24_qmjst")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Jump_Button" type="TextureButton" parent="MainUI/UIRoot"]
+z_index = 5
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.87100005
+anchor_top = 0.80500007
+anchor_right = 0.96900004
+anchor_bottom = 0.961
+offset_left = 0.67993164
+offset_top = -0.40008545
+offset_right = -0.2869873
+offset_bottom = 0.13049316
+grow_horizontal = 0
+grow_vertical = 0
+action_mode = 0
+texture_normal = ExtResource("25_st1a7")
+texture_pressed = ExtResource("26_bigfn")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Attack_Button" type="TextureButton" parent="MainUI/UIRoot"]
+z_index = 5
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.735
+anchor_top = 0.794
+anchor_right = 0.84300005
+anchor_bottom = 0.9760001
+offset_left = -0.20007324
+offset_top = 0.47998047
+offset_right = 0.713501
+offset_bottom = -0.080078125
+grow_horizontal = 0
+grow_vertical = 0
+action_mode = 0
+texture_normal = ExtResource("29_jhvpf")
+texture_pressed = ExtResource("30_bc8a7")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Stop_Button" type="TextureButton" parent="MainUI/UIRoot"]
+z_index = 5
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.016
+anchor_top = 0.026
+anchor_right = 0.082
+anchor_bottom = 0.14400001
+offset_left = -0.4320011
+offset_top = 0.15200043
+offset_right = -0.46400452
+offset_bottom = -0.3120041
+action_mode = 0
+texture_normal = ExtResource("27_jyyli")
+texture_pressed = ExtResource("28_itxg3")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="PauseUI" type="Control" parent="MainUI"]
+visible = false
+z_index = 15
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("35_bc8a7")
+main_menu_scene = "uid://coh7x3gpi5g1q"
+stop_button_path = NodePath("../UIRoot/Stop_Button")
+
+[node name="Panel" type="Panel" parent="MainUI/PauseUI"]
+self_modulate = Color(0.012617188, 0.012617188, 0.012617188, 1)
+z_index = 15
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -14.0
+offset_top = -9.0
+offset_right = 17.0
+offset_bottom = 17.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="MainUI/PauseUI/Panel"]
+z_index = 15
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.21700001
+anchor_top = 0.21200001
+anchor_right = 0.78300005
+anchor_bottom = 0.522
+offset_left = 0.6329956
+offset_top = -0.47201538
+offset_right = -0.63305664
+offset_bottom = -0.33203125
+grow_horizontal = 2
+grow_vertical = 2
+text = "PAUSED"
+label_settings = SubResource("LabelSettings_u7mdp")
+horizontal_alignment = 1
+vertical_alignment = 1
+language = "en_US"
+
+[node name="Continue_Button" type="TextureButton" parent="MainUI/PauseUI/Panel"]
+z_index = 15
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.30400002
+anchor_top = 0.54800004
+anchor_right = 0.42200002
+anchor_bottom = 0.75000006
+offset_left = 0.89593506
+offset_top = -0.088012695
+offset_right = 29.694153
+offset_bottom = 21.079956
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.8856088, 0.8831179)
+action_mode = 0
+texture_normal = ExtResource("36_83a62")
+texture_pressed = ExtResource("37_iagg8")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Reset_Button" type="TextureButton" parent="MainUI/PauseUI/Panel"]
+z_index = 15
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.45400003
+anchor_top = 0.57500005
+anchor_right = 0.546
+anchor_bottom = 0.72800004
+offset_left = -0.7540283
+offset_top = 0.049926758
+offset_right = 22.408325
+offset_bottom = 22.191406
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.8856088, 0.8831179)
+action_mode = 0
+texture_normal = ExtResource("39_7npqc")
+texture_pressed = ExtResource("40_jgvi7")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="MainMenu_Button" type="TextureButton" parent="MainUI/PauseUI/Panel"]
+z_index = 15
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.574
+anchor_top = 0.551
+anchor_right = 0.69200003
+anchor_bottom = 0.74600005
+offset_left = 0.12597656
+offset_top = -0.40600586
+offset_right = 28.924072
+offset_bottom = 28.789978
+scale = Vector2(0.8856088, 0.8831179)
+action_mode = 0
+texture_normal = ExtResource("38_ignky")
+texture_pressed = ExtResource("39_xjhhg")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="MonsterUI" type="Control" parent="MainUI"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1937.0
+offset_bottom = 1107.0
+mouse_filter = 2
+
+[node name="CongratsPanel" type="Panel" parent="MainUI/MonsterUI"]
+visible = false
+self_modulate = Color(0.012617188, 0.012617188, 0.012617188, 1)
+z_index = 15
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -14.0
+offset_top = -9.0
+offset_right = 17.0
+offset_bottom = 17.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="MainUI/MonsterUI/CongratsPanel"]
+z_index = 15
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.21700001
+anchor_top = 0.21200001
+anchor_right = 0.78300005
+anchor_bottom = 0.522
+offset_left = -252.05603
+offset_top = -4.1960144
+offset_right = 238.05591
+offset_bottom = 18.573975
+grow_horizontal = 2
+grow_vertical = 2
+text = "YOU CAUGHT EM' ALL!!"
+label_settings = SubResource("LabelSettings_gepfb")
+horizontal_alignment = 1
+vertical_alignment = 1
+language = "en_US"
+
+[node name="Label2" type="Label" parent="MainUI/MonsterUI/CongratsPanel"]
+z_index = 15
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.21700001
+anchor_top = 0.21200001
+anchor_right = 0.78300005
+anchor_bottom = 0.522
+offset_left = -161.05603
+offset_top = 150.80399
+offset_right = 168.05591
+offset_bottom = 130.57397
+grow_horizontal = 2
+grow_vertical = 2
+text = "the world has become a little safer thanks to you!"
+label_settings = SubResource("LabelSettings_v26ma")
+horizontal_alignment = 1
+vertical_alignment = 1
+language = "en_US"
+
+[node name="LostPanel" type="Panel" parent="MainUI/MonsterUI"]
+visible = false
+self_modulate = Color(0.012617188, 0.012617188, 0.012617188, 1)
+z_index = 15
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -14.0
+offset_top = -9.0
+offset_right = 17.0
+offset_bottom = 17.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="MainUI/MonsterUI/LostPanel"]
+z_index = 15
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.21700001
+anchor_top = 0.21200001
+anchor_right = 0.78300005
+anchor_bottom = 0.522
+offset_left = -252.05603
+offset_top = -4.1960144
+offset_right = 238.05591
+offset_bottom = 18.573975
+grow_horizontal = 2
+grow_vertical = 2
+text = "You LOST"
+label_settings = SubResource("LabelSettings_gepfb")
+horizontal_alignment = 1
+vertical_alignment = 1
+language = "en_US"
+
+[node name="Label2" type="Label" parent="MainUI/MonsterUI/LostPanel"]
+z_index = 15
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.21700001
+anchor_top = 0.21200001
+anchor_right = 0.78300005
+anchor_bottom = 0.522
+offset_left = -161.05603
+offset_top = 150.80399
+offset_right = 168.05591
+offset_bottom = 130.57397
+grow_horizontal = 2
+grow_vertical = 2
+text = "try to catch them next time"
+label_settings = SubResource("LabelSettings_v26ma")
+horizontal_alignment = 1
+vertical_alignment = 1
+language = "en_US"
+
+[node name="MonsterCounter" type="Label" parent="MainUI/MonsterUI"]
+layout_mode = 0
+offset_left = 887.0
+offset_top = 26.0
+offset_right = 1052.0
+offset_bottom = 147.0
+text = "0/0"
+label_settings = SubResource("LabelSettings_h00on")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StartTextUI" type="Control" parent="MainUI"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1924.0
+offset_bottom = 1087.0
+mouse_filter = 2
+script = ExtResource("44_322ko")
+scale_in_time = 0.5
+scale_out_time = 0.5
+
+[node name="TextureRect" type="TextureRect" parent="MainUI/StartTextUI"]
+visible = false
+layout_mode = 0
+offset_left = 471.0
+offset_top = 96.0
+offset_right = 1468.0
+offset_bottom = 774.0
+scale = Vector2(1e-05, 1e-05)
+texture = ExtResource("44_jgvi7")
+expand_mode = 1
+
+[node name="Monsters" type="Node2D" parent="." node_paths=PackedStringArray("left_boundary_sprite", "right_boundary_sprite")]
+position = Vector2(0, 2)
+script = ExtResource("42_75rka")
+left_boundary_sprite = NodePath("../MainPlatform/world-end-sprite")
+right_boundary_sprite = NodePath("../MainPlatform/world-end-sprite2")
+boundary_buffer = 290.0
+
+[node name="Monster-1" type="CharacterBody2D" parent="Monsters" groups=["monsters"]]
+position = Vector2(1064.9999, 747)
+scale = Vector2(1.4, 1.4)
+collision_layer = 4
+collision_mask = 8
+metadata/monster_type = "Blue Monster"
+
+[node name="Sprite2D" type="Sprite2D" parent="Monsters/Monster-1"]
+position = Vector2(-6.409668, -3.500061)
+scale = Vector2(0.18510638, 0.18510638)
+texture = ExtResource("40_83a62")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Monsters/Monster-1"]
+position = Vector2(-4.409546, -3.4999695)
+shape = SubResource("CapsuleShape2D_u7mdp")
+
+[node name="Monster-2" type="CharacterBody2D" parent="Monsters" groups=["monsters"]]
+position = Vector2(1323, 725.00006)
+scale = Vector2(1.4, 1.4)
+collision_layer = 4
+collision_mask = 8
+metadata/monster_type = "Purple Monster"
+
+[node name="Sprite2D" type="Sprite2D" parent="Monsters/Monster-2"]
+position = Vector2(4.5779495, -0.39364183)
+scale = Vector2(0.18510638, 0.18510638)
+texture = ExtResource("41_ignky")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Monsters/Monster-2"]
+position = Vector2(2.577942, -1.393642)
+shape = SubResource("CapsuleShape2D_kwefq")
+
+[node name="Monster-3" type="CharacterBody2D" parent="Monsters" groups=["monsters"]]
+position = Vector2(2140, 701)
+scale = Vector2(1.4, 1.4)
+collision_layer = 4
+collision_mask = 8
+metadata/monster_type = "Violet Monster"
+
+[node name="Sprite2D" type="Sprite2D" parent="Monsters/Monster-3"]
+position = Vector2(-3.0517578e-05, -0.71427155)
+scale = Vector2(0.21197638, 0.23385468)
+texture = ExtResource("42_xjhhg")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Monsters/Monster-3"]
+position = Vector2(-6.4286847, 4.9999824)
+shape = SubResource("CapsuleShape2D_umssd")
+
+[node name="Monster-4" type="CharacterBody2D" parent="Monsters" groups=["monsters"]]
+position = Vector2(1588.9999, 728.99994)
+scale = Vector2(1.9599999, 1.9599999)
+collision_layer = 4
+collision_mask = 8
+metadata/monster_type = "Orange Monster"
+
+[node name="Sprite2D" type="Sprite2D" parent="Monsters/Monster-4"]
+position = Vector2(1.7232533, -4.8898315)
+scale = Vector2(0.05643659, 0.06118966)
+texture = ExtResource("45_75rka")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Monsters/Monster-4"]
+position = Vector2(-1.1454678, -3.5713959)
+shape = SubResource("CapsuleShape2D_7npqc")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="StaticBox-1" type="StaticBody2D" parent="World"]
+position = Vector2(1125, -303)
+disable_mode = 1
+collision_layer = 0
+collision_mask = 0
+physics_material_override = SubResource("PhysicsMaterial_y5s7g")
+
+[node name="box" type="Sprite2D" parent="World/StaticBox-1"]
+position = Vector2(8.204956, 11.500061)
+scale = Vector2(0.123200156, 0.22997715)
+texture = ExtResource("52_65xsl")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/StaticBox-1"]
+position = Vector2(2, 11.25)
+scale = Vector2(0.123200156, 0.22997715)
+shape = SubResource("RectangleShape2D_gepfb")
+
+[node name="MonsterCounterSystem" type="Node" parent="." node_paths=PackedStringArray("counter_label", "congrats_panel", "lost_panel")]
+script = ExtResource("53_gepfb")
+counter_label = NodePath("../MainUI/MonsterUI/MonsterCounter")
+congrats_panel = NodePath("../MainUI/MonsterUI/CongratsPanel")
+lost_panel = NodePath("../MainUI/MonsterUI/LostPanel")

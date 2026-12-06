@@ -41,6 +41,8 @@ build/
 !package.json
 !package-lock.json
 !tsconfig.json
+# The Godot project's own JSON files are not secrets
+!game/**/*.json
 authority-keypair.json
 keypair.json
 

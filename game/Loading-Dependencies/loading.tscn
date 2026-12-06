@@ -1,0 +1,65 @@
+[gd_scene load_steps=7 format=3 uid="uid://bscl6ujig0b52"]
+
+[ext_resource type="Script" uid="uid://dmswiio2b220v" path="res://Loading-Dependencies/loading.gd" id="1_eb7ay"]
+[ext_resource type="Texture2D" uid="uid://cl3en75w8n2gw" path="res://images/MonsterCocktails-V2logo.png" id="2_eb7ay"]
+[ext_resource type="Script" uid="uid://blfxpib61ml5x" path="res://Loading-Dependencies/loading_text.gd" id="3_0l8p7"]
+
+[sub_resource type="Gradient" id="Gradient_0l8p7"]
+offsets = PackedFloat32Array(0.987013)
+colors = PackedColorArray(0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_2mc0o"]
+gradient = SubResource("Gradient_0l8p7")
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_pg7vo"]
+
+[node name="Loading" type="Node2D"]
+scale = Vector2(1.6695104, 1.6951575)
+script = ExtResource("1_eb7ay")
+
+[node name="TextureRect2" type="TextureRect" parent="."]
+offset_right = 1152.0
+offset_bottom = 640.0
+scale = Vector2(1.0110903, 1.0098563)
+texture = SubResource("GradientTexture1D_2mc0o")
+metadata/_edit_use_anchors_ = true
+
+[node name="TextureRect" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(250, 250)
+offset_left = 335.42767
+offset_top = 202.931
+offset_right = 3477.4277
+offset_bottom = 1466.931
+scale = Vector2(0.16082618, 0.16769677)
+localize_numeral_system = false
+texture = ExtResource("2_eb7ay")
+stretch_mode = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="Label" type="Label" parent="."]
+material = SubResource("CanvasItemMaterial_pg7vo")
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 503.14154
+offset_top = 528.56445
+offset_right = 591.34155
+offset_bottom = 552.56445
+grow_horizontal = 0
+grow_vertical = 0
+scale = Vector2(2.145, 2.145)
+text = "Loading..."
+uppercase = true
+script = ExtResource("3_0l8p7")
+metadata/_edit_use_anchors_ = true
+
+[node name="ProgressBar" type="ProgressBar" parent="."]
+visible = false
+offset_left = 216.00003
+offset_top = 440.0
+offset_right = 524.47473
+offset_bottom = 491.0
+scale = Vector2(2.3599987, 1)
+show_percentage = false

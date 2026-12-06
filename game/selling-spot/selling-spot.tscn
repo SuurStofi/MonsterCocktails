@@ -1,0 +1,140 @@
+[gd_scene load_steps=12 format=3 uid="uid://coh7x3gpi5g1q"]
+
+[ext_resource type="Texture2D" uid="uid://kss21v2v1um1" path="res://images/-├▒-+-+ 1.png" id="1_ahbva"]
+[ext_resource type="Script" uid="uid://vmfe4y0qxpik" path="res://selling-spot/start.gd" id="1_ukbem"]
+[ext_resource type="Texture2D" uid="uid://ck6yh65k3q4lp" path="res://images/SearchGame.png" id="2_5k5ou"]
+[ext_resource type="Texture2D" uid="uid://c7gb6r34ti4wp" path="res://images/Store.png" id="4_5k5ou"]
+[ext_resource type="Texture2D" uid="uid://ck5uc2d2l2iq6" path="res://dependencies/main_character/wa.png" id="4_vof2f"]
+[ext_resource type="Script" uid="uid://c1e7ydue4d4m7" path="res://selling-spot/convertor.gd" id="5_pf2ro"]
+[ext_resource type="Script" uid="uid://ngylpoua22hr" path="res://selling-spot/button_marketplace.gd" id="7_vof2f"]
+[ext_resource type="Texture2D" uid="uid://cpbd7aebmbi0b" path="res://dependencies/Phantom-Wallet-ICON.png" id="8_4gqeo"]
+[ext_resource type="Texture2D" uid="uid://y6nwakx8ryql" path="res://Phantom_Icon_v2.png" id="8_ko3m1"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_4gqeo"]
+font_size = 26
+outline_size = 10
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_qibs1"]
+font_size = 21
+font_color = Color(0.34901962, 0.45882353, 0.29803923, 1)
+
+[node name="Node2D" type="Node2D"]
+scale = Vector2(1.6544001, 1.644975)
+
+[node name="TextureRect" type="TextureRect" parent="."]
+z_index = -2
+offset_right = 1785.1276
+offset_bottom = 975.0
+scale = Vector2(0.6524871, 0.67861146)
+texture = ExtResource("1_ahbva")
+
+[node name="TextureRect2" type="TextureRect" parent="."]
+offset_left = 840.7881
+offset_top = 382.98456
+offset_right = 1352.7881
+offset_bottom = 894.98456
+scale = Vector2(0.6700758, 0.6078937)
+texture = ExtResource("2_5k5ou")
+
+[node name="Start" type="Button" parent="."]
+offset_left = 898.8153
+offset_top = 534.9626
+offset_right = 1004.8153
+offset_bottom = 630.9626
+scale = Vector2(2.0996926, 0.79473156)
+focus_mode = 0
+flat = true
+script = ExtResource("1_ukbem")
+
+[node name="robot_texture" type="TextureRect" parent="."]
+z_index = 1
+offset_left = 488.999
+offset_top = 364.13925
+offset_right = 645.9116
+offset_bottom = 496.05615
+texture = ExtResource("4_vof2f")
+expand_mode = 1
+
+[node name="TextureButton" type="TextureButton" parent="."]
+offset_right = 40.0
+offset_bottom = 40.0
+scale = Vector2(4.2156677, 1.4133801)
+
+[node name="TextureRect3" type="TextureRect" parent="."]
+z_index = 1
+offset_left = 185.56577
+offset_top = 136.7802
+offset_right = 1959.5658
+offset_bottom = 1111.7802
+scale = Vector2(0.4553401, 0.43959424)
+texture = ExtResource("4_5k5ou")
+
+[node name="Start2" type="Button" parent="."]
+z_index = 5
+offset_left = 445.4787
+offset_top = 225.53537
+offset_right = 551.47876
+offset_bottom = 321.53537
+scale = Vector2(2.4473534, 2.8130004)
+focus_mode = 0
+flat = true
+script = ExtResource("5_pf2ro")
+
+[node name="button_marketplace2" type="Button" parent="."]
+visible = false
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 55.00483
+offset_top = 468.70016
+offset_right = 203.09476
+offset_bottom = 627.79736
+grow_vertical = 0
+icon = ExtResource("8_4gqeo")
+flat = true
+expand_icon = true
+
+[node name="button_marketplace" type="Button" parent="." node_paths=PackedStringArray("status_label")]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 34.45358
+offset_top = 433.4412
+offset_right = 1293.4432
+offset_bottom = 1881.7661
+grow_vertical = 0
+scale = Vector2(0.1320292, 0.12643276)
+focus_mode = 0
+icon = ExtResource("8_ko3m1")
+flat = true
+expand_icon = true
+script = ExtResource("7_vof2f")
+status_label = NodePath("../Wallet_Status")
+
+[node name="Label46" type="Label" parent="."]
+offset_left = 38.684715
+offset_top = 16.413624
+offset_right = 165.1387
+offset_bottom = 72.34153
+text = "ver 1.2"
+label_settings = SubResource("LabelSettings_4gqeo")
+
+[node name="Wallet_Status" type="Label" parent="."]
+offset_left = 13.90232
+offset_top = 623.1098
+offset_right = 738.03186
+offset_bottom = 653.1098
+text = "Phantom Wallet Status"
+label_settings = SubResource("LabelSettings_qibs1")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+z_index = -1
+offset_left = 478.1189
+offset_top = 356.84436
+offset_right = 682.4226
+offset_bottom = 472.3476
+color = Color(0.21568628, 0.20392157, 0.1764706, 1)
+
+[connection signal="pressed" from="Start" to="Start" method="_on_pressed"]
+[connection signal="pressed" from="Start2" to="Start2" method="_on_pressed"]

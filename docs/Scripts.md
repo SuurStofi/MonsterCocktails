@@ -67,8 +67,8 @@ UserManager — user_manager.gd
 - Mapping helpers
   - `_get_token_type_from_cocktail(cocktail_name: String) -> String`
 
-GlobalInventory — Game/fixed/global_inventory_fixed.gd
-- Path: res://Game/fixed/global_inventory_fixed.gd
+GlobalInventory — global_inventory.gd
+- Path: res://global_inventory.gd
 - Type: Autoload (Node)
 - Responsibility: Game-side inventory of monsters, cocktails, and coins; pricing and signals for HUD/UI.
 - State

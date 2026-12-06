@@ -1,10 +1,9 @@
 # Assets and Folders
 
-This repo contains two Godot projects that share a similar folder layout. The documentation primarily refers to the Main project: `Monster-Cocktails-Main/Monster-Cocktails-Main`.
+This repo contains two Godot projects that share a similar folder layout. The documentation primarily refers to the Main project: `game`.
 
 Top-level of the repository
-- Monster-Cocktails-Main/Monster-Cocktails-Main — main Godot 4.5 project
-- Monster-Cocktails-Menu/cryptocatchers-... — snapshot variant (similar scenes/scripts)
+- game — main Godot 4.7 project
 - markerplace/ — non-Godot assets (images for external marketplace/materials)
 - docs/ — this documentation (Markdown with Mermaid diagrams)
 
@@ -17,7 +16,7 @@ Notable folders (Main project)
   - `currency_display.tscn` — autoloaded HUD overlay
   - `currency_display.gd` — HUD logic
 - Game/
-  - fixed/ — `global_inventory_fixed.gd` (autoload inventory)
+  - (the inventory autoload is `global_inventory.gd` in the project root)
   - player, camera, UI, and monster-related scripts and scenes
 - Loading-Dependencies/
   - `loading.tscn`, `loading.gd` and their images
