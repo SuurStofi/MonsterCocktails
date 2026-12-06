@@ -6,6 +6,7 @@ import connectDB from './config/db.js';
 import authRoutes from './routes/auth.js';
 import tokenRoutes from './routes/tokens.js';
 import marketplaceRoutes from './routes/marketplace.js';
+import gameRoutes from './routes/game.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -47,6 +48,7 @@ app.use(limiter);
 app.use('/auth', authRoutes);
 app.use('/tokens', tokenRoutes);
 app.use('/marketplace', marketplaceRoutes);
+app.use('/game', gameRoutes);
 
 app.get('/health', (req, res) => {
   res.json({ 
@@ -64,11 +66,12 @@ app.get('/', (req, res) => {
       auth: '/auth',
       tokens: '/tokens',
       marketplace: '/marketplace',
+      game: '/game',
       health: '/health',
     },
     tokenOperations: {
       balance: 'GET /tokens/balance/:walletAddress',
-      mint: 'POST /tokens/mint',
+      mint: 'POST /tokens/mint (needs monster credits from POST /game/hunt/finish)',
     },
   });
 });

@@ -31,15 +31,16 @@ Priorities:
 
 ## 2. Backend and blockchain (P0, security)
 
-- [ ] **Server-side mint check.** `POST /tokens/mint` mints whenever the client asks, so anyone with a login token can mint without limit.
-  - The server must decide whether a mint is allowed: a daily cap per wallet, a cooldown, and ideally a server-tracked game session (hunt result → monsters → cocktail).
-  - Do the same for `burn`, and check balances on the server.
-- [ ] **Harden the login message.** It is `"Login to monster-cocktail Marketplace\nNonce: …"`. Add the domain, an issued-at time and an expiry (Sign-In-With-Solana style), and make the server reject reused or expired nonces.
+- [x] **Server-side mint check.** Minting now spends monster credits earned in server-tracked hunts (`POST /game/hunt/start` and `/finish`), with a daily cap and a cooldown per wallet (`backend/config/rules.js`).
+  - [ ] A hunt result is still reported by the client, so a modified client can claim up to 4 monsters per hunt (at most `MAX_MONSTER_CREDITS` banked, `MINT_DAILY_CAP` mints a day). Tighter checks need server-side simulation or replay validation.
+  - [ ] `POST /tokens/burn` does not exist on the server. Burning needs the player's own signature (a Phantom transaction built by the client). Nothing in the game calls it today.
+- [x] **Marketplace payments are checked on chain.** `confirm-purchase` verifies the buyer's SOL transfer to the seller before releasing escrow, and each payment can be used once. New listings must show the seller's escrow deposit. Cancelling returns the tokens.
+- [x] **Harden the login message.** The server now issues a Sign-In-With-Solana style message (domain, wallet, random nonce, issued-at, expiry). Nonces expire after 5 minutes and can be used once.
 - [ ] **Keep the login across page reloads.** The auth token lives only in memory, so every refresh means signing in again. Store it in the browser with an expiry, or refresh it silently.
-- [ ] **Allow more than one request at a time.** [api_manager.gd](api_manager.gd) shares one `HTTPRequest` and one `request_completed` signal for every call, so two calls at once break each other. `global_inventory.gd` has a 0.1 s delay as a workaround. Create one `HTTPRequest` per call, or queue them.
+- [x] **Allow more than one request at a time.** [api_manager.gd](api_manager.gd) now creates one `HTTPRequest` per call, with a 15 s timeout, and returns the server's error text.
 - [ ] **Handle errors in the UI:**
   - The server down or slow: add a timeout and show a message.
-  - A failed mint: today the cocktail is lost, because nothing is added locally.
+  - [x] A failed mint: the cocktail is now kept locally (`GlobalInventory.mint_failed` is emitted). It can still disappear at the next blockchain sync; see the next item.
   - A wallet that disconnects mid-action.
 - [ ] **Decide how offline and blockchain inventories relate.** Offline, cocktails live in the local save. Online, cocktail counts are overwritten from the blockchain, and local cocktails can disappear on login. Pick one rule and write it down.
 - [ ] **Coins and SOL are client-only numbers** in the save file and can be edited. Fine if they are only cosmetic. If they will ever buy anything, they must live on the server.

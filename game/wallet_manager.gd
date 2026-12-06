@@ -263,19 +263,20 @@ func _authenticate_with_server():
 	print("🔐 Starting authentication with server...")
 	print("   Wallet address: ", wallet_address)
 	
-	print("\n📡 Step 1: Requesting nonce...")
-	var nonce = await ApiManager.get_nonce(wallet_address)
-	if nonce == "":
-		print("❌ Failed to get nonce from server")
-		authentication_failed.emit("Failed to get nonce from server")
+	print("\n📡 Step 1: Requesting login message...")
+	var challenge = await ApiManager.get_login_challenge(wallet_address)
+	if not challenge.has("nonce"):
+		print("❌ Failed to get login message from server")
+		authentication_failed.emit(str(challenge.get("error", "Failed to get nonce from server")))
 		return
-	
-	print("✅ Received nonce: ", nonce)
-	
+
+	# Sign exactly what the server sent (domain, wallet, single-use nonce, expiry).
+	# Older servers send only the nonce, so fall back to the old message format.
+	var message: String = str(challenge.get("message", ""))
+	if message == "":
+		message = "Login to monster-cocktail Marketplace" + char(10) + "Nonce: " + str(challenge["nonce"])
+
 	print("\n✍️ Step 2: Signing message with wallet...")
-	var message = "Login to monster-cocktail Marketplace" + char(10) + "Nonce: " + nonce
-	print("   Message to sign: ", message.replace(char(10), "\\n"))
-	
 	var signature = await _sign_message(message)
 	if signature == "":
 		print("❌ Failed to sign message")
