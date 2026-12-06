@@ -32,6 +32,7 @@ ApiManager="*res://api_manager.gd"
 UserManager="*res://user_manager.gd"
 MusicManager="*res://MusicManager/music_manager.gd"
 GlobalInventory="*res://global_inventory.gd"
+Sfx="*res://Sfx/sfx.gd"
 
 [display]
 

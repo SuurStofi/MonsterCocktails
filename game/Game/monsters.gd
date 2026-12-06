@@ -179,6 +179,7 @@ func _try_dodge(monster: CharacterBody2D) -> void:
 	monster.set_meta("dodge_roll_hook", hook_id)
 	if randf() < dodge_chance:
 		monster.velocity.y = -dodge_jump_speed
+		Sfx.play("dodge")
 
 func check_boundaries(monster: CharacterBody2D) -> bool:
 	if monster == null or not is_instance_valid(monster):

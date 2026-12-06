@@ -42,12 +42,11 @@ func _ready():
 func _create_click_button():
 	# Create visible button with "Interact" text
 	click_button = Button.new()
-	click_button.text = "Interact"
-	click_button.custom_minimum_size = Vector2(130, 35)
+	click_button.text = "Sell"
+	click_button.custom_minimum_size = Vector2(130, 40)
 	click_button.pressed.connect(_on_clicked)
-	
-	# Style the button
-	click_button.add_theme_font_size_override("font_size", 12)
+	UiStyle.style_button(click_button, false, 20)
+	click_button.disabled = current_count <= 0
 	
 	# Add to the END
 	add_child(click_button)
@@ -79,6 +78,8 @@ func _apply_setup(name: String, texture: Texture2D, count: int):
 
 # Update the visual display
 func update_display(count: int):
+	if click_button:
+		click_button.disabled = count <= 0
 	if not sprite or not count_label:
 		return
 	

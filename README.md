@@ -43,6 +43,8 @@ Autoloads (`game/project.godot`):
 - `MusicManager`: music per scene
 - `GlobalInventory` (`res://global_inventory.gd`): monsters, cocktails, coins; saves to `user://inventory_save.json`
 
+Tests: `godot --headless --path game res://tests/run_tests.tscn` (exit code 1 on failure).
+
 Export: Project → Export. Presets: **Web** (writes to `../release/itch-web/index.html`, outside the repo) and **Windows Desktop**.
 
 High-level architecture (Godot client)
@@ -110,6 +112,10 @@ cd markerplace
 npm install
 npm run dev      # or: npm run build && npm run preview
 ```
+
+## CI
+
+`.github/workflows/ci.yml` runs on every pull request and push to `main`: backend unit and integration tests, the marketplace build, the game tests, and a web export (downloadable as the `web-build` artifact).
 
 ## Docs
 

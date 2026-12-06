@@ -433,6 +433,8 @@ func sell_cocktail_for_solana(cocktail_name: String) -> bool:
 # Add coins
 func add_coins(amount: int):
 	coins += amount
+	if amount > 0:
+		Sfx.play("coins")
 	coins_changed.emit(coins)
 	print("💰 Added ", amount, " coins. Total: ", coins)
 
@@ -459,6 +461,18 @@ func get_solana() -> float:
 # ============================================================================
 
 const SAVE_PATH := "user://inventory_save.json"
+# Tests point this at a scratch file so they never touch the player's save
+var save_path: String = SAVE_PATH
+
+# First-time hints the player has closed (see UI/hint_overlay.gd)
+var seen_hints: Dictionary = {}
+
+func has_seen_hint(id: String) -> bool:
+	return seen_hints.get(id, false)
+
+func mark_hint_seen(id: String) -> void:
+	seen_hints[id] = true
+	_request_save()
 
 func save_to_file():
 	var save_data = {
@@ -466,9 +480,10 @@ func save_to_file():
 		"monsters": monsters,
 		"cocktails": cocktails,
 		"coins": coins,
-		"solana": solana
+		"solana": solana,
+		"seen_hints": seen_hints
 	}
-	var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var file = FileAccess.open(save_path, FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(save_data))
 		file.close()
@@ -476,9 +491,9 @@ func save_to_file():
 		push_warning("Failed to save inventory: " + str(FileAccess.get_open_error()))
 
 func load_from_file():
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(save_path):
 		return
-	var file = FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var file = FileAccess.open(save_path, FileAccess.READ)
 	if file == null:
 		push_warning("Failed to open save file")
 		return
@@ -500,6 +515,10 @@ func load_from_file():
 			cocktails[key] = max(0, int(saved_cocktails.get(key, 0)))
 	coins = max(0, int(save_data.get("coins", 0)))
 	solana = max(0.0, float(save_data.get("solana", 0.0)))
+	var saved_hints = save_data.get("seen_hints", {})
+	if typeof(saved_hints) == TYPE_DICTIONARY:
+		for key in saved_hints.keys():
+			seen_hints[str(key)] = bool(saved_hints[key])
 	coins_changed.emit(coins)
 	solana_changed.emit(solana)
 	print("💾 Inventory loaded: ", monsters, " ", cocktails, " coins=", coins)
@@ -519,6 +538,7 @@ func clear_inventory():
 	}
 	coins = 0
 	solana = 0.0
+	seen_hints = {}
 	coins_changed.emit(coins)
 	solana_changed.emit(solana)
 	print("🗑️ Inventory cleared")

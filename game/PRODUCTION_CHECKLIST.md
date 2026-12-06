@@ -49,16 +49,16 @@ Priorities:
 
 ## 3. Gameplay and content (P1)
 
-- [ ] **Close the point-blank loophole.** Keyboard players can run up to a monster and shoot before it can hop. For example: the hook can't grab within the first ~120 px of its flight, or monsters dodge or jump over the player when you get very close.
+- [x] **Close the point-blank loophole.** Done: the hook cannot grab during its first 180 px (`min_grab_distance`). Keyboard players can run up to a monster and shoot before it can hop. For example: the hook can't grab within the first ~120 px of its flight, or monsters dodge or jump over the player when you get very close.
 - [ ] **Play-test the balance with real players**, on both touch and keyboard. Tune the Inspector settings on the Monsters node and the hook. Target: about 20–40 s to catch all 4, with some misses.
 - [ ] **More than one level.** There is one hunt with 4 fixed monsters. Plan for more levels or random spawns, so repeat runs feel different.
 - [ ] **A reason to keep playing.** Today coins only go up. Add something to spend them on, such as hook upgrades, a faster converter or cosmetics, or remove coins.
 - [ ] **Better recipes.** A cocktail depends only on how many monsters go in (1, 2 or 3). Make the monster type matter, or say clearly in-game that it doesn't.
-- [ ] **Tutorial and first-time hints:** how to aim and shoot, that monsters spook and hop, and how the converter works (drag in, then press Process).
-- [ ] **Replace the developer test UI in the converter.** The "=== MONSTER CHAMBER ===" text, the plain buttons and the instructions are created in code ([main-convert.gd](Convertor/main-convert.gd)). Replace them with designed UI.
-- [ ] **Make the lost-panel buttons match the game's art.** They are plain Godot buttons ([monster_counter_system.gd](Game/monster_counter_system.gd)).
+- [x] **Tutorial and first-time hints** for the hunt and the converter (`UI/hint_overlay.gd`). Still open: a hint for the café and drone search. how to aim and shoot, that monsters spook and hop, and how the converter works (drag in, then press Process).
+- [x] **Replace the developer test UI in the converter.** Done with code-styled panels (`UI/ui_style.gd`); an artist pass with real textures would still help. The "=== MONSTER CHAMBER ===" text, the plain buttons and the instructions are created in code ([main-convert.gd](Convertor/main-convert.gd)). Replace them with designed UI.
+- [x] **Make the lost-panel buttons match the game's art.** They are plain Godot buttons ([monster_counter_system.gd](Game/monster_counter_system.gd)).
 - [ ] **Player/monster contact.** The player walks through monsters. Decide whether that is intended.
-- [ ] **Sound effects:** hook fire, catch, box drop, dodge hop, converter, coins. Only the two music tracks exist.
+- [x] **Sound effects** (placeholders, synthesized; replace with designed sounds): hook fire, catch, box drop, dodge hop, converter, coins. Only the two music tracks exist.
 
 ## 4. Platforms and performance (P1)
 
@@ -87,13 +87,13 @@ Priorities:
 - [ ] **Split up `global_inventory.gd`** (about 540 lines: inventory, economy, blockchain sync, converter hooks, saving), for example into an `Inventory` part and a `BlockchainSync` part.
 - [ ] **Move the inline JavaScript** in [wallet_manager.gd](wallet_manager.gd) (about 150 lines including a Base58 encoder) into its own `.js` file loaded by a custom HTML shell. That makes it easier to review and update.
 - [ ] **Keep the two scene-change helpers consistent.** `SceneTransition` and `SceneInOut` both change scenes, and some code uses `get_tree().change_scene_to_file` directly. Route everything through the loading screen.
-- [ ] **Turn the headless checks into tests.** This session's checks (catch → inventory → converter → save → load, and the balance bot) were throwaway scripts. Rebuild them with GUT or gdUnit4 so they run on every change.
+- [x] **Turn the headless checks into tests.** Done without addons: `game/tests/` (run with `godot --headless --path game res://tests/run_tests.tscn`); the backend has `npm test` and `npm run test:integration`. Old note: This session's checks (catch → inventory → converter → save → load, and the balance bot) were throwaway scripts. Rebuild them with GUT or gdUnit4 so they run on every change.
 - [ ] **Static typing.** Add types to the untyped `var`s in the core scripts, and turn on the GDScript warnings for untyped code.
 - [ ] **Translation.** Some code comments are in Russian; pick one language for comments. If the game will be translated, move UI text into translation files (`tr()`).
 
 ## 7. Build and release (P1)
 
-- [ ] **CI:** on every push to `main`, export the web build headless (`godot --headless --export-release "Monster Cocktails"`) and fail if there are script errors.
+- [x] **CI:** `.github/workflows/ci.yml` runs the backend tests, the marketplace build, the game tests and a web export on every pull request and push to `main`. Old note: on every push to `main`, export the web build headless (`godot --headless --export-release "Monster Cocktails"`) and fail if there are script errors.
 - [ ] **Automate publishing:** push the web build to itch.io with `butler`, or to your own host. A custom host needs the cross-origin isolation headers if threads are ever turned on (`thread_support` is off now).
 - [ ] **Crash and error reporting:** at least catch `push_error`/`push_warning` in the web build and log them to the backend.
 - [ ] **Analytics (optional):** hunt start/win/lose, catches, cocktails made, sell actions. These numbers are needed for balancing.

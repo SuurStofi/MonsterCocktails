@@ -19,7 +19,13 @@ The project version in `project.godot` is still `1.2`; bump it when this is rele
   - On the hook: `max_distance`.
   - On the MonsterCounterSystem node: `catch_goal`.
 
+- **Sound effects:** hook fire, catch, box landing, miss, monster hop, cocktail done, coins, win, lose and button clicks (`Sfx` autoload). They are synthesized placeholders (`tools/make_sfx.py`); replace the WAVs in `Sfx/sounds/` with designed sounds of the same name.
+- **Automated tests** in `tests/` (inventory, saving, hunt rules, hook reach, converter), run headless by CI.
+- **First-time hints** in the hunt and the converter. They pause the game, and the save file remembers that they were seen.
+
 ### Changed
+- **No point-blank catches.** The hook has to fly 180 px (`min_grab_distance`) before it can grab, and passes through monsters until then. Monsters further away get their chance to hop.
+- **Styled buttons and panels** (`UI/ui_style.gd`): the lost-panel buttons, the converter's chamber panel ("Make cocktail" / "Empty chamber", which cocktail it will make) and the cocktail list's "Sell" buttons (were "Interact").
 - **Music is MP3.** Both tracks were 192 kHz / 32-bit WAV (282 MB); they are now 192 kbps MP3 (4.4 MB). Looping is unchanged (handled by `MusicManager`).
 - **The converter uses the monsters you catch.** Each slot's count comes from your inventory. Monsters are used up only when a cocktail finishes, so leaving the converter mid-way loses nothing.
 - **Win/lose rules.** The round ends when every monster is caught or has escaped. You win by catching all of them, or `catch_goal` if set. Caught monsters stay in your inventory either way.
@@ -36,6 +42,7 @@ The project version in `project.godot` is still `1.2`; bump it when this is rele
 - **A failed mint keeps the cocktail** in the local inventory instead of losing it.
 
 ### Fixed
+- **Music manager error** when a node added to the root was freed within 0.1 s.
 - **Free cocktails.** The converter no longer refills 3 free zombies on every visit.
 - **Too easy to "win".** Catching 1 monster and letting 3 escape used to show the win screen. That is now a loss.
 - **Drone search timer** never appeared, because `add_child()` failed during `_ready()`.
