@@ -433,6 +433,8 @@ func sell_cocktail_for_solana(cocktail_name: String) -> bool:
 # Add coins
 func add_coins(amount: int):
 	coins += amount
+	if amount > 0:
+		Sfx.play("coins")
 	coins_changed.emit(coins)
 	print("💰 Added ", amount, " coins. Total: ", coins)
 
@@ -460,13 +462,24 @@ func get_solana() -> float:
 
 const SAVE_PATH := "user://inventory_save.json"
 
+# First-time hints the player has closed (see UI/hint_overlay.gd)
+var seen_hints: Dictionary = {}
+
+func has_seen_hint(id: String) -> bool:
+	return seen_hints.get(id, false)
+
+func mark_hint_seen(id: String) -> void:
+	seen_hints[id] = true
+	_request_save()
+
 func save_to_file():
 	var save_data = {
 		"version": 1,
 		"monsters": monsters,
 		"cocktails": cocktails,
 		"coins": coins,
-		"solana": solana
+		"solana": solana,
+		"seen_hints": seen_hints
 	}
 	var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file:
@@ -500,6 +513,10 @@ func load_from_file():
 			cocktails[key] = max(0, int(saved_cocktails.get(key, 0)))
 	coins = max(0, int(save_data.get("coins", 0)))
 	solana = max(0.0, float(save_data.get("solana", 0.0)))
+	var saved_hints = save_data.get("seen_hints", {})
+	if typeof(saved_hints) == TYPE_DICTIONARY:
+		for key in saved_hints.keys():
+			seen_hints[str(key)] = bool(saved_hints[key])
 	coins_changed.emit(coins)
 	solana_changed.emit(solana)
 	print("💾 Inventory loaded: ", monsters, " ", cocktails, " coins=", coins)
@@ -519,6 +536,7 @@ func clear_inventory():
 	}
 	coins = 0
 	solana = 0.0
+	seen_hints = {}
 	coins_changed.emit(coins)
 	solana_changed.emit(solana)
 	print("🗑️ Inventory cleared")

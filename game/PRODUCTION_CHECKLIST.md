@@ -49,16 +49,16 @@ Priorities:
 
 ## 3. Gameplay and content (P1)
 
-- [ ] **Close the point-blank loophole.** Keyboard players can run up to a monster and shoot before it can hop. For example: the hook can't grab within the first ~120 px of its flight, or monsters dodge or jump over the player when you get very close.
+- [x] **Close the point-blank loophole.** Done: the hook cannot grab during its first 180 px (`min_grab_distance`). Keyboard players can run up to a monster and shoot before it can hop. For example: the hook can't grab within the first ~120 px of its flight, or monsters dodge or jump over the player when you get very close.
 - [ ] **Play-test the balance with real players**, on both touch and keyboard. Tune the Inspector settings on the Monsters node and the hook. Target: about 20–40 s to catch all 4, with some misses.
 - [ ] **More than one level.** There is one hunt with 4 fixed monsters. Plan for more levels or random spawns, so repeat runs feel different.
 - [ ] **A reason to keep playing.** Today coins only go up. Add something to spend them on, such as hook upgrades, a faster converter or cosmetics, or remove coins.
 - [ ] **Better recipes.** A cocktail depends only on how many monsters go in (1, 2 or 3). Make the monster type matter, or say clearly in-game that it doesn't.
-- [ ] **Tutorial and first-time hints:** how to aim and shoot, that monsters spook and hop, and how the converter works (drag in, then press Process).
-- [ ] **Replace the developer test UI in the converter.** The "=== MONSTER CHAMBER ===" text, the plain buttons and the instructions are created in code ([main-convert.gd](Convertor/main-convert.gd)). Replace them with designed UI.
-- [ ] **Make the lost-panel buttons match the game's art.** They are plain Godot buttons ([monster_counter_system.gd](Game/monster_counter_system.gd)).
+- [x] **Tutorial and first-time hints** for the hunt and the converter (`UI/hint_overlay.gd`). Still open: a hint for the café and drone search. how to aim and shoot, that monsters spook and hop, and how the converter works (drag in, then press Process).
+- [x] **Replace the developer test UI in the converter.** Done with code-styled panels (`UI/ui_style.gd`); an artist pass with real textures would still help. The "=== MONSTER CHAMBER ===" text, the plain buttons and the instructions are created in code ([main-convert.gd](Convertor/main-convert.gd)). Replace them with designed UI.
+- [x] **Make the lost-panel buttons match the game's art.** They are plain Godot buttons ([monster_counter_system.gd](Game/monster_counter_system.gd)).
 - [ ] **Player/monster contact.** The player walks through monsters. Decide whether that is intended.
-- [ ] **Sound effects:** hook fire, catch, box drop, dodge hop, converter, coins. Only the two music tracks exist.
+- [x] **Sound effects** (placeholders, synthesized; replace with designed sounds): hook fire, catch, box drop, dodge hop, converter, coins. Only the two music tracks exist.
 
 ## 4. Platforms and performance (P1)
 

@@ -242,6 +242,7 @@ func _shoot_hook() -> void:
 	# Set hook properties
 	current_hook.player = self
 	current_hook.set_direction(dir)
+	Sfx.play("hook_fire")
 	
 	# Update state
 	can_shoot = false
