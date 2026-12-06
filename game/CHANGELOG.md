@@ -20,6 +20,7 @@ The project version in `project.godot` is still `1.2`; bump it when this is rele
   - On the MonsterCounterSystem node: `catch_goal`.
 
 - **Sound effects:** hook fire, catch, box landing, miss, monster hop, cocktail done, coins, win, lose and button clicks (`Sfx` autoload). They are synthesized placeholders (`tools/make_sfx.py`); replace the WAVs in `Sfx/sounds/` with designed sounds of the same name.
+- **Automated tests** in `tests/` (inventory, saving, hunt rules, hook reach, converter), run headless by CI.
 - **First-time hints** in the hunt and the converter. They pause the game, and the save file remembers that they were seen.
 
 ### Changed
@@ -41,6 +42,7 @@ The project version in `project.godot` is still `1.2`; bump it when this is rele
 - **A failed mint keeps the cocktail** in the local inventory instead of losing it.
 
 ### Fixed
+- **Music manager error** when a node added to the root was freed within 0.1 s.
 - **Free cocktails.** The converter no longer refills 3 free zombies on every visit.
 - **Too easy to "win".** Catching 1 monster and letting 3 escape used to show the win screen. That is now a loss.
 - **Drone search timer** never appeared, because `add_child()` failed during `_ready()`.

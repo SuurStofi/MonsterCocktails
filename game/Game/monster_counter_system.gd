@@ -43,7 +43,9 @@ func _ready():
 	else:
 		push_warning("GlobalInventory.monster_added not found, catches will not be counted")
 
-	monsters_node = get_tree().current_scene.find_child("Monsters", true, false)
+	# Search this level (the scene that owns this node), not whatever scene is current
+	var level: Node = owner if owner else get_tree().current_scene
+	monsters_node = level.find_child("Monsters", true, false)
 	if monsters_node:
 		for child in monsters_node.get_children():
 			if child is CharacterBody2D:

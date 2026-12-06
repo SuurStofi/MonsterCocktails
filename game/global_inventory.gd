@@ -461,6 +461,8 @@ func get_solana() -> float:
 # ============================================================================
 
 const SAVE_PATH := "user://inventory_save.json"
+# Tests point this at a scratch file so they never touch the player's save
+var save_path: String = SAVE_PATH
 
 # First-time hints the player has closed (see UI/hint_overlay.gd)
 var seen_hints: Dictionary = {}
@@ -481,7 +483,7 @@ func save_to_file():
 		"solana": solana,
 		"seen_hints": seen_hints
 	}
-	var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var file = FileAccess.open(save_path, FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(save_data))
 		file.close()
@@ -489,9 +491,9 @@ func save_to_file():
 		push_warning("Failed to save inventory: " + str(FileAccess.get_open_error()))
 
 func load_from_file():
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(save_path):
 		return
-	var file = FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var file = FileAccess.open(save_path, FileAccess.READ)
 	if file == null:
 		push_warning("Failed to open save file")
 		return

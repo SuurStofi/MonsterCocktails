@@ -87,13 +87,13 @@ Priorities:
 - [ ] **Split up `global_inventory.gd`** (about 540 lines: inventory, economy, blockchain sync, converter hooks, saving), for example into an `Inventory` part and a `BlockchainSync` part.
 - [ ] **Move the inline JavaScript** in [wallet_manager.gd](wallet_manager.gd) (about 150 lines including a Base58 encoder) into its own `.js` file loaded by a custom HTML shell. That makes it easier to review and update.
 - [ ] **Keep the two scene-change helpers consistent.** `SceneTransition` and `SceneInOut` both change scenes, and some code uses `get_tree().change_scene_to_file` directly. Route everything through the loading screen.
-- [ ] **Turn the headless checks into tests.** This session's checks (catch → inventory → converter → save → load, and the balance bot) were throwaway scripts. Rebuild them with GUT or gdUnit4 so they run on every change.
+- [x] **Turn the headless checks into tests.** Done without addons: `game/tests/` (run with `godot --headless --path game res://tests/run_tests.tscn`); the backend has `npm test` and `npm run test:integration`. Old note: This session's checks (catch → inventory → converter → save → load, and the balance bot) were throwaway scripts. Rebuild them with GUT or gdUnit4 so they run on every change.
 - [ ] **Static typing.** Add types to the untyped `var`s in the core scripts, and turn on the GDScript warnings for untyped code.
 - [ ] **Translation.** Some code comments are in Russian; pick one language for comments. If the game will be translated, move UI text into translation files (`tr()`).
 
 ## 7. Build and release (P1)
 
-- [ ] **CI:** on every push to `main`, export the web build headless (`godot --headless --export-release "Monster Cocktails"`) and fail if there are script errors.
+- [x] **CI:** `.github/workflows/ci.yml` runs the backend tests, the marketplace build, the game tests and a web export on every pull request and push to `main`. Old note: on every push to `main`, export the web build headless (`godot --headless --export-release "Monster Cocktails"`) and fail if there are script errors.
 - [ ] **Automate publishing:** push the web build to itch.io with `butler`, or to your own host. A custom host needs the cross-origin isolation headers if threads are ever turned on (`thread_support` is off now).
 - [ ] **Crash and error reporting:** at least catch `push_error`/`push_warning` in the web build and log them to the backend.
 - [ ] **Analytics (optional):** hunt start/win/lose, catches, cocktails made, sell actions. These numbers are needed for balancing.
