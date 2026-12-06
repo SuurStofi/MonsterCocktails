@@ -61,8 +61,8 @@ Priorities:
 
 ## 4. Platforms and performance (P1)
 
-- [ ] **Shrink the web download.** The two music tracks are 282 MB of WAV; the last web `index.pck` was 56 MB.
-  - Convert the music to **OGG Vorbis**, at about 3–6 MB per track.
+- [ ] **Shrink the web download.** The last web `index.pck` was 56 MB.
+  - [x] Music converted from 192 kHz WAV (282 MB) to 192 kbps MP3 (4.4 MB). The old WAVs are still in Git LFS history and count toward LFS storage until purged.
   - Compress large PNGs.
   - Aim for under 30 MB.
 - [ ] **Add the missing export presets.** Only Web and Windows Desktop exist. Add **Android** and **iOS** if mobile is the target (the controls are touch-first), and **macOS** if wanted. Fill in the Windows company and product name.
@@ -109,7 +109,7 @@ Priorities:
 
 1. Git, README, single source of truth (section 1).
 2. Server-side mint limits and login hardening (section 2). Must happen before any token has real value.
-3. OGG audio and a size pass, then the mobile and web test pass (section 4).
+3. A size pass (music is done), then the mobile and web test pass (section 4).
 4. Gameplay: point-blank fix, tutorial, converter UI, sound effects (section 3).
 5. CI export, automatic tests, release checklist (sections 6 and 7).
 6. Content and progression: more levels, coin spending, recipes.

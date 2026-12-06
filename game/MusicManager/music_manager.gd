@@ -4,8 +4,8 @@ extends Node
 var player: AudioStreamPlayer = null
 
 # --- Music Files ---
-@export var main_theme: AudioStream = preload("res://MusicManager/Music/Game_1_OST.wav")
-@export var exploration_theme: AudioStream = preload("res://MusicManager/Music/Menu_OST.wav")
+@export var main_theme: AudioStream = preload("res://MusicManager/Music/Game_1_OST.mp3")
+@export var exploration_theme: AudioStream = preload("res://MusicManager/Music/Menu_OST.mp3")
 
 # --- Volumes ---
 @export var main_theme_volume_db: float = -15.0

@@ -20,6 +20,7 @@ The project version in `project.godot` is still `1.2`; bump it when this is rele
   - On the MonsterCounterSystem node: `catch_goal`.
 
 ### Changed
+- **Music is MP3.** Both tracks were 192 kHz / 32-bit WAV (282 MB); they are now 192 kbps MP3 (4.4 MB). Looping is unchanged (handled by `MusicManager`).
 - **The converter uses the monsters you catch.** Each slot's count comes from your inventory. Monsters are used up only when a cocktail finishes, so leaving the converter mid-way loses nothing.
 - **Win/lose rules.** The round ends when every monster is caught or has escaped. You win by catching all of them, or `catch_goal` if set. Caught monsters stay in your inventory either way.
 - **Hunt balance.** Monsters run at 230 (was 250). The hook reaches 550 (was 400).

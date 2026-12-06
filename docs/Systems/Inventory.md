@@ -1,7 +1,7 @@
 # Inventory System
 
 Scope
-- Game-side inventory of monsters, cocktails, and coins managed by the autoload `GlobalInventory` (res://Game/fixed/global_inventory_fixed.gd)
+- Game-side inventory of monsters, cocktails, and coins managed by the autoload `GlobalInventory` (res://global_inventory.gd)
 - Consumed by scenes (Gameplay, Converter, Selling Spot) and HUD (CurrencyDisplay)
 - Optionally synchronized from blockchain token balances via `UserManager.fetch_token_balances()`
 
@@ -11,7 +11,7 @@ Responsibilities
 - Expose price tables for selling and crafting
 - Emit signals for UI and logic to react
 
-Key script: res://Game/fixed/global_inventory_fixed.gd
+Key script: res://global_inventory.gd
 - Data
   - `monsters: Dictionary` → Blue, Purple, Violet, Orange Monster
   - `cocktails: Dictionary` → Basic Juice, Double Mix, Triple Blast
