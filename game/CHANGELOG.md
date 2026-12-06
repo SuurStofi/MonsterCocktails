@@ -28,6 +28,13 @@ The project version in `project.godot` is still `1.2`; bump it when this is rele
 - **Converter monster sprites** are scaled to the same size.
 - **Web export path** now points to `../release/itch-web/index.html` instead of another developer's Windows folder.
 
+### Security
+- **Minting needs monsters caught in hunts.** Logged-in hunts are reported to the server, and each cocktail token spends 1, 2 or 3 of those monsters. Daily cap and cooldown per wallet.
+- **Login** signs a server-issued message with an expiry and a single-use nonce.
+- **The café wallet button** no longer mints a free Apple Juice token on every press.
+- **API calls** each use their own request, so parallel calls no longer break each other; errors from the server are shown in the log.
+- **A failed mint keeps the cocktail** in the local inventory instead of losing it.
+
 ### Fixed
 - **Free cocktails.** The converter no longer refills 3 free zombies on every visit.
 - **Too easy to "win".** Catching 1 monster and letting 3 escape used to show the win screen. That is now a loss.

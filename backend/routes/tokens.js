@@ -3,13 +3,15 @@ import rateLimit from 'express-rate-limit';
 import { getTokenMints } from '../config/solana.js';
 import { getTokenBalance, isValidSolanaAddress, mintTokensToPlayer } from '../utils/solana.js';
 import { authenticateToken } from '../middleware/auth.js';
+import User from '../models/User.js';
+import { RULES, MONSTERS_PER_TOKEN, normalizeTokenType, utcDay } from '../config/rules.js';
 
 const router = express.Router();
 
 const mintLimiter = rateLimit({
   windowMs: 60 * 1000,
-  max: 5,
-  message: 'Too many mint requests. Please try again later.',
+  max: RULES.MINT_RATE_LIMIT_PER_MINUTE,
+  message: { error: 'Too many mint requests. Please try again later.' },
   standardHeaders: true,
   legacyHeaders: false,
   skip: (req) => {
@@ -47,82 +49,105 @@ router.get('/balance/:walletAddress', async (req, res) => {
   }
 });
 
+// Minting is decided by the server, not the client:
+// - the player must have enough monster credits from finished hunts (1, 2 or 3 per cocktail),
+// - at most RULES.MINT_DAILY_CAP mints per wallet per UTC day,
+// - at least RULES.MINT_COOLDOWN_SECONDS between mints.
+// Credits and counters are reserved atomically before the transaction and refunded if it fails.
 router.post('/mint', mintLimiter, authenticateToken, async (req, res) => {
+  const tokenType = normalizeTokenType(req.body?.tokenType);
+  if (!tokenType) {
+    return res.status(400).json({
+      error: 'Invalid token type. Use: APPLE_JUICE, ORANGE_JUICE, or GRAPE_SODA',
+    });
+  }
+
+  const mintAddress = getTokenMints()[tokenType];
+  if (!mintAddress) {
+    return res.status(500).json({ error: 'Token mint not configured' });
+  }
+
+  const userId = req.user.userId;
+  const walletAddress = req.user.walletAddress;
+  const cost = MONSTERS_PER_TOKEN[tokenType];
+  const now = new Date();
+  const today = utcDay(now);
+  const cooldownCutoff = new Date(now.getTime() - RULES.MINT_COOLDOWN_SECONDS * 1000);
+
+  let reserved = null;
   try {
-    const { tokenType } = req.body;
-    const walletAddress = req.user.walletAddress;
+    // New day: reset the counter.
+    await User.updateOne({ _id: userId, mintDay: { $ne: today } }, { $set: { mintDay: today, mintsToday: 0 } });
 
-    if (!tokenType) {
-      return res.status(400).json({ error: 'Token type is required' });
-    }
-
-    const normalizedTokenType = tokenType?.toUpperCase();
-    if (!['APPLE_JUICE', 'APPLE', 'ORANGE_JUICE', 'ORANGE', 'GRAPE_SODA', 'GRAPE'].includes(normalizedTokenType)) {
-      return res.status(400).json({ 
-        error: 'Invalid token type. Use: APPLE_JUICE, ORANGE_JUICE, or GRAPE_SODA' 
-      });
-    }
-
-    const tokenMints = getTokenMints();
-    
-    let mintAddress;
-    switch (normalizedTokenType) {
-      case 'APPLE_JUICE':
-      case 'APPLE':
-        mintAddress = tokenMints.APPLE_JUICE;
-        break;
-      case 'ORANGE_JUICE':
-      case 'ORANGE':
-        mintAddress = tokenMints.ORANGE_JUICE;
-        break;
-      case 'GRAPE_SODA':
-      case 'GRAPE':
-        mintAddress = tokenMints.GRAPE_SODA;
-        break;
-    }
-
-    if (!mintAddress) {
-      return res.status(500).json({ error: 'Token mint not configured' });
-    }
-
-    console.log(`🪙 Minting request: ${tokenType} to ${walletAddress}`);
-    
-    const signature = await mintTokensToPlayer(
-      mintAddress.toString(),
-      walletAddress,
-      1
+    reserved = await User.findOneAndUpdate(
+      {
+        _id: userId,
+        walletAddress,
+        mintDay: today,
+        mintsToday: { $lt: RULES.MINT_DAILY_CAP },
+        monsterCredits: { $gte: cost },
+        $or: [{ lastMintAt: null }, { lastMintAt: { $lte: cooldownCutoff } }],
+      },
+      { $inc: { mintsToday: 1, monsterCredits: -cost }, $set: { lastMintAt: now } },
+      { new: false }
     );
 
+    if (!reserved) {
+      const user = await User.findById(userId);
+      if (!user) return res.status(404).json({ error: 'User not found' });
+      if (user.monsterCredits < cost) {
+        return res.status(403).json({
+          error: `Not enough monsters. ${tokenType} needs ${cost}, you have ${user.monsterCredits}. Catch more in a hunt.`,
+          monsterCredits: user.monsterCredits,
+        });
+      }
+      if (user.mintDay === today && user.mintsToday >= RULES.MINT_DAILY_CAP) {
+        return res.status(429).json({ error: `Daily mint limit reached (${RULES.MINT_DAILY_CAP}). Try again tomorrow.` });
+      }
+      return res.status(429).json({ error: `Please wait ${RULES.MINT_COOLDOWN_SECONDS} seconds between mints.` });
+    }
+
+    console.log(`🪙 Minting ${tokenType} to ${walletAddress}`);
+    const signature = await mintTokensToPlayer(mintAddress.toString(), walletAddress, 1);
+    await User.updateOne({ _id: userId }, { $inc: { totalTokensMinted: 1 } });
     console.log(`Mint successful: ${tokenType} to ${walletAddress}, signature: ${signature}`);
 
     res.json({
       success: true,
       signature,
       walletAddress,
-      tokenType: normalizedTokenType,
+      tokenType,
       amount: 1,
+      monsterCredits: reserved.monsterCredits - cost,
     });
   } catch (error) {
     console.error('❌ Mint error:', error.message);
-    console.error('Stack:', error.stack);
-    
+
+    if (reserved) {
+      // Give back what was reserved, so a failed transaction costs the player nothing.
+      await User.updateOne(
+        { _id: userId },
+        { $inc: { mintsToday: -1, monsterCredits: cost }, $set: { lastMintAt: reserved.lastMintAt } }
+      ).catch((refundError) => console.error('Mint refund failed:', refundError));
+    }
+
     if (error.message.includes('mint authority')) {
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: 'Mint authority validation failed. Please contact support.',
-        details: process.env.NODE_ENV === 'development' ? error.message : undefined
+        details: process.env.NODE_ENV === 'development' ? error.message : undefined,
       });
     }
-    
+
     if (error.message.includes('Invalid mint address')) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         error: 'Invalid mint address. Token configuration error.',
-        details: process.env.NODE_ENV === 'development' ? error.message : undefined
+        details: process.env.NODE_ENV === 'development' ? error.message : undefined,
       });
     }
-    
-    res.status(500).json({ 
+
+    res.status(500).json({
       error: 'Server error during minting',
-      details: process.env.NODE_ENV === 'development' ? error.message : undefined
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined,
     });
   }
 });

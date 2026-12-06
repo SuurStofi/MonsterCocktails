@@ -65,11 +65,12 @@ export const marketplaceAPI = {
     return response.data;
   },
 
-  createListing: async (tokenType, price, amount) => {
+  createListing: async (tokenType, price, amount, depositSignature) => {
     const response = await api.post('/marketplace/listings', {
       tokenType,
       price,
       amount,
+      depositSignature,
     });
     return response.data;
   },

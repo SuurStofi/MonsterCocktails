@@ -109,33 +109,24 @@ func refresh_user_data():
 	if not data.is_empty():
 		set_user_data(data)
 
-# Claim tokens from server
-func claim_tokens(token_type: String):
+# Claim tokens from server. Returns the server response; "error" is set on failure.
+func claim_tokens(token_type: String) -> Dictionary:
 	if not is_authenticated:
 		print("⚠️ Cannot claim tokens - not authenticated")
-		return
-	
+		return {"error": "Not logged in"}
+
 	print("🎁 Claiming tokens: ", token_type)
 	var result = await ApiManager.claim_tokens(auth_token, token_type)
-	
-	if result.has("success") and result["success"]:
-		if result.has("message"):
-			print("✅ ", result["message"])
-		if result.has("transactionSignature"):
-			print("🔗 Transaction: ", result["transactionSignature"])
-		
-		# Update local balance
-		if result.has("amount"):
-			var amount = result["amount"]
-			tokens_claimed.emit(token_type, amount)
-			
-			# Refresh balances from blockchain - this will also sync inventory
-			await fetch_token_balances()
+
+	if result.get("success", false):
+		if result.has("signature"):
+			print("🔗 Transaction: ", result["signature"])
+		tokens_claimed.emit(token_type, int(result.get("amount", 1)))
+		# Refresh balances from blockchain - this will also sync inventory
+		await fetch_token_balances()
 	else:
-		if result.has("message"):
-			print("❌ Failed to claim tokens: ", result["message"])
-		else:
-			print("❌ Failed to claim tokens")
+		print("❌ Failed to claim tokens: ", result.get("error", "unknown error"))
+	return result
 
 # Consume/burn tokens when processing drinks
 func consume_tokens(cocktail_name: String, amount: int = 1) -> bool:
