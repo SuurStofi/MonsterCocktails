@@ -1,0 +1,91 @@
+# Changelog
+
+All changes since build 1.2 (`monkok_31_10_25`, 31 Oct 2025).
+The project version in `project.godot` is still `1.2`; bump it when this is released.
+
+## [Unreleased] - 2026-12-06
+
+### Added
+- **Saving.** Monsters, cocktails, coins and SOL are saved to `user://inventory_save.json` on every change and loaded on startup. A corrupt or missing save file starts a fresh game instead of crashing.
+- **Lost screen buttons.** The "You LOST" panel now has **Try again** and **Back to café** buttons, and says how many monsters you caught.
+- **Purple monster slot in the converter.** The converter now shows all four monster types: Blue, Purple, Violet, Orange.
+- **Hunt behaviour:**
+  - Monsters wait until the START splash has finished (1.5 s).
+  - They only run when you come close, and wander in place otherwise.
+  - Once spooked, they keep running until you back off, then calm down again.
+  - They can hop over an incoming hook (35% chance).
+- **Tuning settings in the Inspector:**
+  - On the Monsters node: `monster_speed`, `flee_radius`, `calm_radius`, `wander_speed`, `dodge_chance`, `dodge_jump_speed`, `dodge_trigger_distance`, `start_delay`.
+  - On the hook: `max_distance`.
+  - On the MonsterCounterSystem node: `catch_goal`.
+
+### Changed
+- **The converter uses the monsters you catch.** Each slot's count comes from your inventory. Monsters are used up only when a cocktail finishes, so leaving the converter mid-way loses nothing.
+- **Win/lose rules.** The round ends when every monster is caught or has escaped. You win by catching all of them, or `catch_goal` if set. Caught monsters stay in your inventory either way.
+- **Hunt balance.** Monsters run at 230 (was 250). The hook reaches 550 (was 400).
+- **Back to café** after a win now goes through the loading screen, like the rest of the game.
+- **Converter monster sprites** are scaled to the same size.
+- **Web export path** now points to `../release/itch-web/index.html` instead of another developer's Windows folder.
+
+### Fixed
+- **Free cocktails.** The converter no longer refills 3 free zombies on every visit.
+- **Too easy to "win".** Catching 1 monster and letting 3 escape used to show the win screen. That is now a loss.
+- **Drone search timer** never appeared, because `add_child()` failed during `_ready()`.
+- **Cocktail sell menu** never opened, for the same reason. It is now also freed when you leave the scene.
+- **Converter status label** always read "Chamber: 0/3".
+- **Wrong monster types:**
+  - Any node name containing a digit was matched to a type, so "Monster-12" counted as Blue.
+  - Violet monsters were added to the converter as Purple.
+- **Debug spam.** Removed the per-monster log every 60 frames, the print on every jump, and music debug logs (now off by default).
+
+### Removed
+- 20 unused scripts and the old CryptoCatchers `Export/` folder, moved out of the project (see the change list below). Nothing was deleted.
+- `release/` moved out of the project, so release screenshots are no longer packed into the game. The project went from 655 MB to 391 MB.
+
+### Known issues
+- **Token minting is not secure (server side).** `POST /tokens/mint` mints whenever the client asks. Anyone with a login token can mint without limit. This must be fixed on `api.monster-cocktail.com`.
+- **Point-blank shots.** A keyboard player can run up to a monster and shoot from right next to it, before it can hop. Stop-and-fire players (touch) find the hunt much harder than keyboard players.
+- **Player and monsters pass through each other.** After you run past a monster it flees the other way, so you have to turn around.
+
+---
+
+# Change list
+
+Before/after copies: `../backup_before_fixes_2026-12-06.tar.gz` holds every script and scene as it was before these changes.
+
+## Modified (13 files, plus 1 new)
+
+| File | Change |
+|---|---|
+| `global_inventory.gd` | Autosave on every change (at most one save per frame); safe load that merges known keys and casts JSON numbers back to int; `monster_type_from_node_name()` (regex, `Monster-N`); exact-name matching; converter zombie type is now the monster name; `clear_inventory()` emits coin/SOL signals |
+| `Game/monster_counter_system.gd` | Rewritten: counts caught and escaped separately; round ends when all monsters are resolved; `catch_goal`; lost panel with Try again / Back to café buttons; returns via loading screen |
+| `Game/monsters.gd` | Start delay, spook/calm radius, wander, dodge hop, speed 230; removed per-frame debug logging |
+| `Game/hook_code_withbox.gd` | `MAX_DISTANCE` const turned into `@export max_distance` (550); monster type from node meta, then the regex |
+| `Game/player_improved.gd` | Removed print on every jump |
+| `Convertor/zombie.gd` | Count comes from `GlobalInventory`; default type `"Blue Monster"`; sprite scaled to `display_size` |
+| `Convertor/Chamber/chamber.gd` | Removes monsters from the inventory when processing finishes; fallback colours use the monster names |
+| `Convertor/Convert.tscn` | 4 visible slots (Blue, Purple, Violet, Orange), new Purple slot `Zombie4` |
+| `Convertor/main-convert.gd` | Status label kept as a direct reference, so it updates |
+| `cocktail_inventory.gd` | Menu added with `call_deferred`; freed in `_exit_tree()` |
+| `SearchGame/drones.gd` | Timer UI added with `call_deferred` |
+| `MusicManager/music_manager.gd` | `enable_debug_logs` defaults to `false` |
+| `export_presets.cfg` | Web `export_path` set to `../release/itch-web/index.html` |
+| `CHANGELOG.md` | New (this file) |
+
+## Moved out of the project
+
+Moved to `../_unused_moved_out_2026-12-06/`, each with its `.uid` file. None were referenced by any scene, script or setting:
+
+- `camera.gd`, `camera_2d.gd` (both empty)
+- `global_inventory_enhanced.gd`, `Game/global_inventory_integrated.gd`, `Game/fixed/global_inventory_fixed.gd` (old inventory versions)
+- `SceneTransition2.gd`
+- `token_claim_button.gd`, `wallet_connect_button.gd`
+- `Game/hook_code.gd`, `Game/player.gd`, `Game/monster_ui_display.gd`, `Game/catch_em_all_script.gd`
+- `Menu-Dependencies/monster_1_squish.gd` … `monster_4_squish.gd`, `static.gd`, `static_squish.gd`
+- `SearchGame/zone_3.gd`
+- `selling-spot/button_market_place.gd` (duplicate of `button_marketplace.gd`)
+- `Export/` (old CryptoCatchers web build), `GodotTogether.zip`
+
+Moved to `../release/`:
+
+- `release/` (itch.io web build, zips, screenshots)

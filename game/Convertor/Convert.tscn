@@ -1,0 +1,126 @@
+[gd_scene load_steps=17 format=3 uid="uid://ccmygh1mumomp"]
+
+[ext_resource type="Script" uid="uid://c1snh6kci3br1" path="res://Convertor/main-convert.gd" id="1_4e7hw"]
+[ext_resource type="Script" uid="uid://bv2hbl147lrfv" path="res://SearchGame/Backtocafe.gd" id="1_77asj"]
+[ext_resource type="Texture2D" uid="uid://kss21v2v1um1" path="res://images/-├▒-+-+ 1.png" id="1_wcw1v"]
+[ext_resource type="Texture2D" uid="uid://bhc4kenl11bsl" path="res://images/Back.png" id="2_3davd"]
+[ext_resource type="PackedScene" uid="uid://csuu1og8lldai" path="res://Convertor/Chamber/Chamber.tscn" id="2_smevd"]
+[ext_resource type="Script" uid="uid://dm333oci6arg5" path="res://Convertor/Chamber/chamber.gd" id="3_uwxym"]
+[ext_resource type="Script" uid="uid://ucax6vwm0jse" path="res://Convertor/zombie.gd" id="5_vgcdc"]
+[ext_resource type="Texture2D" uid="uid://uy4c7dnfsyy4" path="res://dependencies/monsters/monster_1/monster_1.png" id="8_k1mat"]
+[ext_resource type="Texture2D" uid="uid://df7bqbbv1k5ju" path="res://dependencies/monsters/monster_4/Orange-Monster.png" id="8_n8e6f"]
+[ext_resource type="Texture2D" uid="uid://cni78pcob2dob" path="res://dependencies/monsters/monster_3/monster_3.png" id="9_h5uvu"]
+[ext_resource type="Texture2D" uid="uid://dx5jtaitsy73a" path="res://dependencies/monsters/monster_2/monster_2.png" id="13_mon2"]
+[ext_resource type="PackedScene" uid="uid://cad5buxbwfm51" path="res://Convertor/cocktail_inventory.tscn" id="9_rwc7t"]
+[ext_resource type="Texture2D" uid="uid://c6tce1xopcc0l" path="res://dependencies/Blue-Cocktail.png" id="10_k1mat"]
+[ext_resource type="Texture2D" uid="uid://cg72u120ggbgi" path="res://dependencies/Orange-Cocktail.png" id="11_h5uvu"]
+[ext_resource type="Texture2D" uid="uid://cfpqn2tummcej" path="res://dependencies/Purple-Cocktail.png" id="12_n8e6f"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_4e7hw"]
+radius = 62.482
+
+[node name="Convert" type="Node2D"]
+script = ExtResource("1_4e7hw")
+
+[node name="TextureRect" type="TextureRect" parent="."]
+offset_right = 1928.0
+offset_bottom = 1088.0
+texture = ExtResource("1_wcw1v")
+
+[node name="Chamber" parent="." instance=ExtResource("2_smevd")]
+position = Vector2(1152.0001, 552.00006)
+scale = Vector2(1.3282474, 1.3625661)
+script = ExtResource("3_uwxym")
+
+[node name="Button" type="Button" parent="."]
+offset_left = 33.0
+offset_top = 892.0
+offset_right = 42.753174
+offset_bottom = 901.7825
+scale = Vector2(38.34652, 16.269768)
+focus_mode = 0
+flat = true
+script = ExtResource("1_77asj")
+
+[node name="TextureRect" type="TextureRect" parent="Button"]
+layout_mode = 0
+offset_left = -2.008005
+offset_top = -12.600059
+offset_right = 509.992
+offset_bottom = 595.142
+scale = Vector2(0.02692251, 0.048789836)
+texture = ExtResource("2_3davd")
+
+[node name="Zombie3" type="Area2D" parent="."]
+position = Vector2(1212, 96)
+script = ExtResource("5_vgcdc")
+zombie_type = "Orange Monster"
+zombie_name = "Orange Monster"
+
+[node name="ZombieSprite" type="Sprite2D" parent="Zombie3"]
+position = Vector2(7.9999924, 0)
+scale = Vector2(0.10904857, 0.09672479)
+texture = ExtResource("8_n8e6f")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zombie3"]
+position = Vector2(8, 8)
+scale = Vector2(1.1738802, 1.0761808)
+shape = SubResource("CircleShape2D_4e7hw")
+
+[node name="Zombie2" type="Area2D" parent="."]
+position = Vector2(976, 96)
+script = ExtResource("5_vgcdc")
+zombie_type = "Violet Monster"
+zombie_name = "Violet Monster"
+
+[node name="ZombieSprite" type="Sprite2D" parent="Zombie2"]
+position = Vector2(7.9999924, 0)
+scale = Vector2(0.27247617, 0.2690489)
+texture = ExtResource("9_h5uvu")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zombie2"]
+position = Vector2(8, 8)
+scale = Vector2(1.1738802, 1.0761808)
+shape = SubResource("CircleShape2D_4e7hw")
+
+[node name="Zombie" type="Area2D" parent="."]
+position = Vector2(504, 96)
+script = ExtResource("5_vgcdc")
+zombie_type = "Blue Monster"
+zombie_name = "Blue Monster"
+
+[node name="ZombieSprite" type="Sprite2D" parent="Zombie"]
+position = Vector2(7.9999924, 0)
+scale = Vector2(0.3296974, 0.30187517)
+texture = ExtResource("8_k1mat")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zombie"]
+position = Vector2(8, 8)
+scale = Vector2(1.1738802, 1.0761808)
+shape = SubResource("CircleShape2D_4e7hw")
+
+[node name="Zombie4" type="Area2D" parent="."]
+position = Vector2(740, 96)
+script = ExtResource("5_vgcdc")
+zombie_type = "Purple Monster"
+zombie_name = "Purple Monster"
+
+[node name="ZombieSprite" type="Sprite2D" parent="Zombie4"]
+position = Vector2(7.9999924, 0)
+texture = ExtResource("13_mon2")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zombie4"]
+position = Vector2(8, 8)
+scale = Vector2(1.1738802, 1.0761808)
+shape = SubResource("CircleShape2D_4e7hw")
+
+[node name="CocktailInventory" parent="." instance=ExtResource("9_rwc7t")]
+offset_left = 1480.0
+offset_top = 96.0
+offset_right = 1520.0
+offset_bottom = 136.0
+basic_juice_texture = ExtResource("10_k1mat")
+double_mix_texture = ExtResource("11_h5uvu")
+triple_blast_texture = ExtResource("12_n8e6f")
+
+[connection signal="pressed" from="Button" to="Button" method="_on_pressed"]

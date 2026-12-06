@@ -1,0 +1,115 @@
+# Production checklist
+
+What still has to happen before Monster Cocktails can ship, and before more than one person can work on it safely.
+Status as of 2026-12-06, after the fixes listed in `CHANGELOG.md`.
+
+Priorities:
+- **P0**: blocks release. Do these first.
+- **P1**: needed for a good launch.
+- **P2**: polish and later work.
+
+---
+
+## 1. Set up the project so people can work on it (P0)
+
+- [ ] **Put the project in git.** There is no version control today; the only history is zip files and dated folders on a USB drive.
+  - `git init`, then commit the current state as the baseline.
+  - Add a Godot `.gitignore` (`.godot/`, `*.tmp`, `export/`, `.DS_Store`, `._*`).
+  - Track large binaries with **Git LFS**: `*.wav`, `*.ogg`, `*.png`, `*.psd`, `*.zip`.
+  - Push to a private GitHub or GitLab repository.
+- [ ] **Pick one source of truth.** Archive the old copies outside the working folder: `MONSTER-COCKtail-FINAL`, `Monster-Cocktails-Main`, the zips, `../_unused_moved_out_2026-12-06/` and the backup tarball. Work moves forward from this folder only.
+- [ ] **Delete the macOS `._*` files** (15 in the project) and stop them coming back. They appear because the project lives on an exFAT USB drive. Move the project to the internal disk, or run `dot_clean` before committing.
+- [ ] **Write a `README.md`:**
+  - Godot version (4.7, GL Compatibility).
+  - How to run the game and how to export it.
+  - The scene flow: menu → café → search → hunt → converter.
+  - What each autoload does.
+  - How the backend and wallet fit in.
+- [ ] **Pin the Godot version** for everyone. 4.7 is in `config/features`; write it in the README too.
+- [ ] **Decide what to do with the `addons/GodotTogether` plugin.** It is not enabled. Remove it or document it.
+- [ ] **Agree on a branch flow:** `main` always runs and exports; each feature or fix goes in its own branch with a short review.
+
+## 2. Backend and blockchain (P0, security)
+
+- [ ] **Server-side mint check.** `POST /tokens/mint` mints whenever the client asks, so anyone with a login token can mint without limit.
+  - The server must decide whether a mint is allowed: a daily cap per wallet, a cooldown, and ideally a server-tracked game session (hunt result → monsters → cocktail).
+  - Do the same for `burn`, and check balances on the server.
+- [ ] **Harden the login message.** It is `"Login to monster-cocktail Marketplace\nNonce: …"`. Add the domain, an issued-at time and an expiry (Sign-In-With-Solana style), and make the server reject reused or expired nonces.
+- [ ] **Keep the login across page reloads.** The auth token lives only in memory, so every refresh means signing in again. Store it in the browser with an expiry, or refresh it silently.
+- [ ] **Allow more than one request at a time.** [api_manager.gd](api_manager.gd) shares one `HTTPRequest` and one `request_completed` signal for every call, so two calls at once break each other. `global_inventory.gd` has a 0.1 s delay as a workaround. Create one `HTTPRequest` per call, or queue them.
+- [ ] **Handle errors in the UI:**
+  - The server down or slow: add a timeout and show a message.
+  - A failed mint: today the cocktail is lost, because nothing is added locally.
+  - A wallet that disconnects mid-action.
+- [ ] **Decide how offline and blockchain inventories relate.** Offline, cocktails live in the local save. Online, cocktail counts are overwritten from the blockchain, and local cocktails can disappear on login. Pick one rule and write it down.
+- [ ] **Coins and SOL are client-only numbers** in the save file and can be edited. Fine if they are only cosmetic. If they will ever buy anything, they must live on the server.
+- [ ] **Show the marketplace and wallet only when they work.** The "Sell for Solana" button opens `https://marketplace.monster-cocktail.com/`, and the wallet buttons need Phantom in a browser. Hide or disable both on desktop builds and when Phantom is missing.
+- [ ] **Legal:** terms of service and privacy policy (the game collects wallet addresses), and a check of the rules for crypto rewards in your target countries and stores. Apple and Google both restrict them.
+
+## 3. Gameplay and content (P1)
+
+- [ ] **Close the point-blank loophole.** Keyboard players can run up to a monster and shoot before it can hop. For example: the hook can't grab within the first ~120 px of its flight, or monsters dodge or jump over the player when you get very close.
+- [ ] **Play-test the balance with real players**, on both touch and keyboard. Tune the Inspector settings on the Monsters node and the hook. Target: about 20–40 s to catch all 4, with some misses.
+- [ ] **More than one level.** There is one hunt with 4 fixed monsters. Plan for more levels or random spawns, so repeat runs feel different.
+- [ ] **A reason to keep playing.** Today coins only go up. Add something to spend them on, such as hook upgrades, a faster converter or cosmetics, or remove coins.
+- [ ] **Better recipes.** A cocktail depends only on how many monsters go in (1, 2 or 3). Make the monster type matter, or say clearly in-game that it doesn't.
+- [ ] **Tutorial and first-time hints:** how to aim and shoot, that monsters spook and hop, and how the converter works (drag in, then press Process).
+- [ ] **Replace the developer test UI in the converter.** The "=== MONSTER CHAMBER ===" text, the plain buttons and the instructions are created in code ([main-convert.gd](Convertor/main-convert.gd)). Replace them with designed UI.
+- [ ] **Make the lost-panel buttons match the game's art.** They are plain Godot buttons ([monster_counter_system.gd](Game/monster_counter_system.gd)).
+- [ ] **Player/monster contact.** The player walks through monsters. Decide whether that is intended.
+- [ ] **Sound effects:** hook fire, catch, box drop, dodge hop, converter, coins. Only the two music tracks exist.
+
+## 4. Platforms and performance (P1)
+
+- [ ] **Shrink the web download.** The two music tracks are 282 MB of WAV; the last web `index.pck` was 56 MB.
+  - Convert the music to **OGG Vorbis**, at about 3–6 MB per track.
+  - Compress large PNGs.
+  - Aim for under 30 MB.
+- [ ] **Add the missing export presets.** Only Web and Windows Desktop exist. Add **Android** and **iOS** if mobile is the target (the controls are touch-first), and **macOS** if wanted. Fill in the Windows company and product name.
+- [ ] **Test the web build in Chrome, Safari and Firefox, on desktop and phones:**
+  - Touch controls, multi-touch (run + fire at once), audio unlock, resizing.
+  - The Phantom flow on mobile, which goes through the Phantom in-app browser.
+- [ ] **Screen layouts.** The game is built for 1920×1080 with `viewport` stretch. Check 4:3, 19.5:9 phones and the notch area. The currency display and the cocktail list overlap at the top right of the converter.
+- [ ] **Silence the console in release builds.** There are about 375 `print()` calls left. Wrap them in a small `Log` helper that only prints in debug builds, or turn stdout off for release.
+- [ ] **Set the version** in `project.godot` (still `1.2`), and show it in game. The café already shows "ver 1.2".
+
+## 5. Saving and data (P1)
+
+- [ ] **Version the save format.** The save file has `"version": 1`; add migration code the first time its structure changes.
+- [ ] **Settings menu:** music and sound volume, and a "reset progress" button that calls `GlobalInventory.clear_inventory()`.
+- [ ] **Web saves live in the browser's IndexedDB** and are lost if the player clears site data. Mention this to players, or sync saves to the server for logged-in players.
+
+## 6. Code quality (P2)
+
+- [ ] **Stop finding nodes by name.** `_find_node_by_name(root, "World")`, the `"Monsters"` lookup and `find_player()` all search the whole tree. Use groups (`player`, `monsters`, `world`) or `@export` node references.
+- [ ] **Remove `get_node_or_null("/root/…")` checks for autoloads.** Use the autoload names directly; they always exist.
+- [ ] **Split up `global_inventory.gd`** (about 540 lines: inventory, economy, blockchain sync, converter hooks, saving), for example into an `Inventory` part and a `BlockchainSync` part.
+- [ ] **Move the inline JavaScript** in [wallet_manager.gd](wallet_manager.gd) (about 150 lines including a Base58 encoder) into its own `.js` file loaded by a custom HTML shell. That makes it easier to review and update.
+- [ ] **Keep the two scene-change helpers consistent.** `SceneTransition` and `SceneInOut` both change scenes, and some code uses `get_tree().change_scene_to_file` directly. Route everything through the loading screen.
+- [ ] **Turn the headless checks into tests.** This session's checks (catch → inventory → converter → save → load, and the balance bot) were throwaway scripts. Rebuild them with GUT or gdUnit4 so they run on every change.
+- [ ] **Static typing.** Add types to the untyped `var`s in the core scripts, and turn on the GDScript warnings for untyped code.
+- [ ] **Translation.** Some code comments are in Russian; pick one language for comments. If the game will be translated, move UI text into translation files (`tr()`).
+
+## 7. Build and release (P1)
+
+- [ ] **CI:** on every push to `main`, export the web build headless (`godot --headless --export-release "Monster Cocktails"`) and fail if there are script errors.
+- [ ] **Automate publishing:** push the web build to itch.io with `butler`, or to your own host. A custom host needs the cross-origin isolation headers if threads are ever turned on (`thread_support` is off now).
+- [ ] **Crash and error reporting:** at least catch `push_error`/`push_warning` in the web build and log them to the backend.
+- [ ] **Analytics (optional):** hunt start/win/lose, catches, cocktails made, sell actions. These numbers are needed for balancing.
+- [ ] **Release checklist for each version:**
+  - Bump the version.
+  - Update `CHANGELOG.md`.
+  - Export.
+  - Smoke-test the full loop: menu → search → hunt → converter → sell → reload keeps progress.
+  - Publish.
+
+---
+
+## Suggested order
+
+1. Git, README, single source of truth (section 1).
+2. Server-side mint limits and login hardening (section 2). Must happen before any token has real value.
+3. OGG audio and a size pass, then the mobile and web test pass (section 4).
+4. Gameplay: point-blank fix, tutorial, converter UI, sound effects (section 3).
+5. CI export, automatic tests, release checklist (sections 6 and 7).
+6. Content and progression: more levels, coin spending, recipes.
