@@ -1,0 +1,98 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://selling-spot/shop/shop.gd" id="1_shop"]
+[ext_resource type="Theme" path="res://UI/game_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" uid="uid://kss21v2v1um1" path="res://images/-├▒-+-+ 1.png" id="1_ahbva"]
+[ext_resource type="PackedScene" path="res://selling-spot/shop/shop_item.tscn" id="4_item"]
+[ext_resource type="Texture2D" path="res://dependencies/main_character/arrow.png" id="5_arrow"]
+[ext_resource type="Texture2D" path="res://UI/art/converter_icon.png" id="6_conv"]
+[ext_resource type="Texture2D" path="res://dependencies/world/monetki/monetke.png" id="7_coins"]
+
+[node name="Shop" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_shop")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("1_ahbva")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.45)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Header" type="HBoxContainer" parent="Center/Panel/Box"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 20
+
+[node name="CoinStack" type="TextureRect" parent="Center/Panel/Box/Header"]
+custom_minimum_size = Vector2(130, 100)
+layout_mode = 2
+texture = ExtResource("7_coins")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Center/Panel/Box/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+text = "Shop"
+
+[node name="Coins" type="Label" parent="Center/Panel/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+text = "You have 0 coins"
+horizontal_alignment = 1
+
+[node name="Items" type="VBoxContainer" parent="Center/Panel/Box"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="HookRange" parent="Center/Panel/Box/Items" instance=ExtResource("4_item")]
+layout_mode = 2
+upgrade_key = "hook_range"
+icon = ExtResource("5_arrow")
+
+[node name="HookSpeed" parent="Center/Panel/Box/Items" instance=ExtResource("4_item")]
+layout_mode = 2
+upgrade_key = "hook_speed"
+icon = ExtResource("5_arrow")
+
+[node name="ChamberSpeed" parent="Center/Panel/Box/Items" instance=ExtResource("4_item")]
+layout_mode = 2
+upgrade_key = "chamber_speed"
+icon = ExtResource("6_conv")
+
+[node name="Back" type="Button" parent="Center/Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Back to café"

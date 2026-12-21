@@ -18,7 +18,8 @@ var random_target := Vector2.ZERO
 var random_timer := 0.0
 var random_change_time := 2.0
 
-# Scanning beam animation (art from images/Drones/Scanning), played while searching
+# Beam animation (art from images/Drones/Scanning). The hat flies without it while searching
+# and shines the beam down once it has found monsters.
 const SCAN_FRAMES := [
 	preload("res://images/Drones/Scanning/frame1.png"),
 	preload("res://images/Drones/Scanning/frame2.png"),
@@ -213,13 +214,15 @@ func _animate_scan(delta: float) -> void:
 		return
 	if _idle_texture == null:
 		_idle_texture = sprite.texture
-	if searching:
+	if can_click:
+		# Found: the beam grows down once, then stays on
 		_scan_time += delta
-		# Beam grows down, then holds the full beam for a moment
-		var frame := mini(int(_scan_time * SCAN_FPS) % (SCAN_FRAMES.size() + 3), SCAN_FRAMES.size() - 1)
+		var frame := mini(int(_scan_time * SCAN_FPS), SCAN_FRAMES.size() - 1)
 		sprite.texture = SCAN_FRAMES[frame]
-	elif sprite.texture != _idle_texture:
-		sprite.texture = _idle_texture
+	else:
+		_scan_time = 0.0
+		if sprite.texture != _idle_texture:
+			sprite.texture = _idle_texture
 
 func _on_search_finished():
 	print("The search is over! Click on the sombrero to start the game!")

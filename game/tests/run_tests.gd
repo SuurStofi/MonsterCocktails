@@ -29,9 +29,12 @@ func _ready() -> void:
 			total += 1
 			suite.current_test = file.get_basename() + "." + name
 			var before := suite.failures.size()
+			suite.checks_made = 0
 			await suite.before_each()
 			await suite.call(name)
 			await suite.after_each()
+			if suite.checks_made == 0:
+				suite.failures.append(suite.current_test + ": made no checks (did it crash? look for SCRIPT ERROR above)")
 			var ok := suite.failures.size() == before
 			print(("  ok   " if ok else "  FAIL ") + suite.current_test)
 		failed.append_array(suite.failures)

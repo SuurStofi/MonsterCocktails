@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://coh7x3gpi5g1q"]
+[gd_scene load_steps=16 format=3 uid="uid://coh7x3gpi5g1q"]
 
 [ext_resource type="Texture2D" uid="uid://kss21v2v1um1" path="res://images/-├▒-+-+ 1.png" id="1_ahbva"]
 [ext_resource type="Script" uid="uid://vmfe4y0qxpik" path="res://selling-spot/start.gd" id="1_ukbem"]
@@ -10,7 +10,10 @@
 [ext_resource type="Texture2D" uid="uid://cpbd7aebmbi0b" path="res://dependencies/Phantom-Wallet-ICON.png" id="8_4gqeo"]
 [ext_resource type="Texture2D" uid="uid://y6nwakx8ryql" path="res://Phantom_Icon_v2.png" id="8_ko3m1"]
 
-[ext_resource type="Script" path="res://selling-spot/cafe_ui.gd" id="20_cafeui"]
+[ext_resource type="Theme" path="res://UI/game_theme.tres" id="20_theme"]
+[ext_resource type="PackedScene" path="res://selling-spot/order_board.tscn" id="21_board"]
+[ext_resource type="Script" path="res://selling-spot/shop_button.gd" id="22_shopbtn"]
+[ext_resource type="Texture2D" path="res://dependencies/world/monetki/monetke.png" id="23_coins"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_4gqeo"]
 font_size = 26
@@ -141,7 +144,34 @@ offset_bottom = 472.3476
 color = Color(0.21568628, 0.20392157, 0.1764706, 1)
 
 [node name="CafeUI" type="CanvasLayer" parent="."]
-script = ExtResource("20_cafeui")
+layer = 20
+
+[node name="OrderBoard" parent="CafeUI" instance=ExtResource("21_board")]
+offset_left = 1430.0
+offset_top = 250.0
+offset_right = 1870.0
+offset_bottom = 600.0
+
+[node name="ShopButton" type="TextureButton" parent="CafeUI"]
+offset_left = 40.0
+offset_top = 250.0
+offset_right = 210.0
+offset_bottom = 380.0
+focus_mode = 0
+texture_normal = ExtResource("23_coins")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("22_shopbtn")
+
+[node name="ShopLabel" type="Label" parent="CafeUI"]
+offset_left = 40.0
+offset_top = 380.0
+offset_right = 210.0
+offset_bottom = 430.0
+theme = ExtResource("20_theme")
+theme_override_font_sizes/font_size = 34
+text = "Shop"
+horizontal_alignment = 1
 
 [connection signal="pressed" from="Start" to="Start" method="_on_pressed"]
 [connection signal="pressed" from="Start2" to="Start2" method="_on_pressed"]

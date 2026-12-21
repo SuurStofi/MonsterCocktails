@@ -299,6 +299,13 @@ func _drop_static_box_on_monster() -> void:
 		Sfx.play("box_drop")
 		print("💥 Box hit the monster!")
 		
+		# The flying hat (Game/ufo) beams the box and monster up, if there is one in the level
+		var ufo = get_tree().get_first_node_in_group("ufo_hat")
+		if ufo and is_instance_valid(caught_body):
+			ufo.pick_up(falling_box, caught_body)
+			_return_to_player()
+			return
+
 		# Small delay before cleanup
 		await get_tree().create_timer(0.3).timeout
 		

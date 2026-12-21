@@ -8,6 +8,7 @@ func before_each() -> void:
 	GlobalInventory.mark_hint_seen("hunt")  # no hint overlay pausing the game
 	level = load("res://Game/Gameplay.tscn").instantiate()
 	level.get_node("MonsterCounterSystem").congrats_delay = 9999.0  # stay in the level
+	level.get_node("UfoHat").play_intro = false  # hunter starts on the ground
 	add_child(level)
 	await frames(2)
 

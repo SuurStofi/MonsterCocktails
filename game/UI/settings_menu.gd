@@ -12,6 +12,7 @@ const SHOW_ON := [
 	"res://selling-spot/selling-spot.tscn",
 	"res://SearchGame/search_game.tscn",
 	"res://Convertor/Convert.tscn",
+	"res://selling-spot/shop/shop.tscn",
 ]
 
 var music_volume: float = 0.8

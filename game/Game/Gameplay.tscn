@@ -1,4 +1,4 @@
-[gd_scene load_steps=65 format=3 uid="uid://6nq57lres588"]
+[gd_scene load_steps=66 format=3 uid="uid://6nq57lres588"]
 
 [ext_resource type="Texture2D" uid="uid://bu8hs0kyw4k36" path="res://dependencies/ParallaxBG-1/sky-1.png" id="1_g666j"]
 [ext_resource type="Texture2D" uid="uid://tq5o6kj0jest" path="res://dependencies/ParallaxBG-1/bg-2.png" id="2_s4q73"]
@@ -52,6 +52,8 @@
 [ext_resource type="Texture2D" uid="uid://df7bqbbv1k5ju" path="res://dependencies/monsters/monster_4/Orange-Monster.png" id="45_75rka"]
 [ext_resource type="Texture2D" uid="uid://dks40hrh7blc6" path="res://dependencies/world/TheBox.png" id="52_65xsl"]
 [ext_resource type="Script" uid="uid://omqoh2w5yrb1" path="res://Game/monster_counter_system.gd" id="53_gepfb"]
+
+[ext_resource type="PackedScene" path="res://Game/ufo/ufo_hat.tscn" id="90_ufo"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_2utpd"]
 radius = 36.77585
@@ -752,6 +754,8 @@ texture = ExtResource("52_65xsl")
 position = Vector2(2, 11.25)
 scale = Vector2(0.123200156, 0.22997715)
 shape = SubResource("RectangleShape2D_gepfb")
+
+[node name="UfoHat" parent="." instance=ExtResource("90_ufo")]
 
 [node name="MonsterCounterSystem" type="Node" parent="." node_paths=PackedStringArray("counter_label", "congrats_panel", "lost_panel")]
 script = ExtResource("53_gepfb")
