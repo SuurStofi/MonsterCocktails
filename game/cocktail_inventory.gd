@@ -78,18 +78,8 @@ func _create_items():
 		print("✅ Created cocktail item: ", cocktail_name)
 
 # Add one cocktail (called when crafting finishes or collecting in-game)
-# NOW USES BLOCKCHAIN MINTING!
 func add_cocktail(cocktail_name: String):
-	print("🎮 Adding cocktail to inventory: ", cocktail_name)
-	
-	# Use collect_cocktail which mints on blockchain
-	# This is async, so we need to await it
-	var success = await GlobalInventory.collect_cocktail(cocktail_name)
-	
-	if success:
-		print("✅ Cocktail added and minted on blockchain!")
-	else:
-		print("⚠️ Cocktail added locally (offline or failed to mint)")
+	GlobalInventory.collect_cocktail(cocktail_name)
 
 # Sync display with global inventory
 func _sync_with_global_inventory():
@@ -137,12 +127,11 @@ func _on_cocktail_item_clicked(cocktail_name: String):
 	else:
 		print("❌ ERROR: cocktail_menu is null! Menu was not created properly.")
 
-# Handle menu actions with blockchain sync
+# Handle menu actions
 func _on_menu_action_confirmed(cocktail_name: String, action: String):
 	match action:
 		"sell_coins":
-			# Selling for coins uses blockchain
-			var success = await _sell_with_blockchain(cocktail_name, "coins")
+			var success = _sell_for_coins(cocktail_name)
 			if success:
 				print("✅ Sold ", cocktail_name, " for coins!")
 				if cocktail_menu:
@@ -153,16 +142,8 @@ func _on_menu_action_confirmed(cocktail_name: String, action: String):
 				if cocktail_menu:
 					cocktail_menu._hide_loading()
 				
-		"sell_solana":
-			# NEW: Open marketplace instead of selling
-			print("🏪 Opening marketplace for ", cocktail_name)
-			OS.shell_open("https://marketplace.monster-cocktail.com/")
-			if cocktail_menu:
-				cocktail_menu._close_menu()
-				
 		"use":
-			# Use cocktail burns token on blockchain
-			var success = await GlobalInventory.use_cocktail(cocktail_name)
+			var success = GlobalInventory.use_cocktail(cocktail_name)
 			if success:
 				print("✅ Used ", cocktail_name, " in game!")
 				if cocktail_menu:
@@ -173,24 +154,12 @@ func _on_menu_action_confirmed(cocktail_name: String, action: String):
 				if cocktail_menu:
 					cocktail_menu._hide_loading()
 
-# Helper function to sell with blockchain burn
-func _sell_with_blockchain(cocktail_name: String, currency: String) -> bool:
-	# First, consume the token on blockchain
-	var success = await GlobalInventory.use_cocktail(cocktail_name)
-	
-	if success:
-		# Token burned successfully, now add currency
-		match currency:
-			"coins":
-				var price = GlobalInventory.cocktail_prices.get(cocktail_name, 0)
-				GlobalInventory.add_coins(price)
-			"solana":
-				var price = GlobalInventory.cocktail_solana_prices.get(cocktail_name, 0.0)
-				GlobalInventory.solana += price
-				GlobalInventory.solana_changed.emit(GlobalInventory.solana)
-		return true
-	else:
+# Sell one cocktail for coins
+func _sell_for_coins(cocktail_name: String) -> bool:
+	if not GlobalInventory.use_cocktail(cocktail_name):
 		return false
+	GlobalInventory.add_coins(GlobalInventory.cocktail_prices.get(cocktail_name, 0))
+	return true
 
 # Get count of a cocktail (compatibility function)
 func get_cocktail_count(cocktail_name: String) -> int:

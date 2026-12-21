@@ -101,14 +101,6 @@ func _build_main_menu():
 	sell_coins_btn.pressed.connect(func(): _show_confirmation("sell_coins"))
 	menu_container.add_child(sell_coins_btn)
 	
-	# Sell for Solana button
-	var sell_sol_btn = Button.new()
-	sell_sol_btn.text = "Sell for Solana"
-	sell_sol_btn.custom_minimum_size = Vector2(520, 80)
-	UiStyle.style_button(sell_sol_btn, true, 32)
-	sell_sol_btn.pressed.connect(func(): _show_confirmation("sell_solana"))
-	menu_container.add_child(sell_sol_btn)
-	
 	# Use in game button
 	var use_btn = Button.new()
 	use_btn.text = "Use in Game"
@@ -158,15 +150,6 @@ func _build_confirmation_menu():
 	price_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	confirmation_container.add_child(price_label)
 	
-	# Blockchain info
-	var blockchain_label = Label.new()
-	blockchain_label.name = "BlockchainLabel"
-	blockchain_label.text = "Token will be burned on blockchain"
-	UiStyle.style_label(blockchain_label, 22)
-	blockchain_label.add_theme_color_override("font_color", Color(0.7, 0.9, 1.0))
-	blockchain_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	confirmation_container.add_child(blockchain_label)
-	
 	# Spacer
 	var spacer = Control.new()
 	spacer.custom_minimum_size = Vector2(0, 10)
@@ -209,24 +192,11 @@ func _show_confirmation(action: String):
 	# Update confirmation message
 	var message = confirmation_container.get_node("ConfirmMessage")
 	var price_label = confirmation_container.get_node("PriceLabel")
-	var blockchain_label = confirmation_container.get_node("BlockchainLabel")
-	
-	# Show blockchain info for authenticated users
-	if UserManager.is_user_authenticated():
-		blockchain_label.visible = true
-	else:
-		blockchain_label.visible = false
-	
 	match action:
 		"sell_coins":
 			var price = GlobalInventory.cocktail_prices.get(cocktail_name, 0)
 			message.text = "Sell " + cocktail_name + " for coins?"
 			price_label.text = "You will receive: " + str(price) + " coins"
-		"sell_solana":
-			# NEW: Updated messaging for marketplace redirect
-			message.text = "List " + cocktail_name + " on marketplace?"
-			price_label.text = "Opens Monster Cocktail Marketplace"
-			blockchain_label.text = "List your NFT for sale"
 		"use":
 			message.text = "Use " + cocktail_name + " in game?"
 			price_label.text = "This will consume the cocktail"

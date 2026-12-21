@@ -1,5 +1,5 @@
 # global_inventory_combined.gd
-# Complete inventory system with monsters, cocktails, blockchain sync, and converter integration
+# Complete inventory system with monsters, cocktails, coins, upgrades and the local save
 # This is an Autoload singleton
 extends Node
 
@@ -20,7 +20,6 @@ var cocktails = {
 
 # Currency
 var coins: int = 0
-var solana: float = 0.0
 
 # Signals
 signal monster_added(monster_name, new_count)
@@ -28,9 +27,6 @@ signal monster_removed(monster_name, new_count)
 signal cocktail_added(cocktail_name, new_count)
 signal cocktail_removed(cocktail_name, new_count)
 signal coins_changed(new_amount)
-signal solana_changed(new_amount)
-signal inventory_synced()
-signal mint_failed(cocktail_name, reason)
 
 # Prices
 var cocktail_prices = {
@@ -46,39 +42,16 @@ var monster_prices = {
 	"Orange Monster": 60
 }
 
-# Solana prices for cocktails
-var cocktail_solana_prices = {
-	"Basic Juice": 0.001,
-	"Double Mix": 0.0025,
-	"Triple Blast": 0.005
-}
-
-# Token to cocktail mapping for blockchain
-var token_to_cocktail = {
-	"APPLE_JUICE": "Basic Juice",
-	"ORANGE_JUICE": "Double Mix",
-	"GRAPE_SODA": "Triple Blast"
-}
-
 func _ready():
 	print("📦 Global Inventory initialized (Complete System)")
 	print("   Monsters:", monsters)
 	print("   Cocktails:", cocktails)
 	
-	# Connect to UserManager signals for automatic blockchain sync
-	if has_node("/root/UserManager"):
-		UserManager.balance_updated.connect(_on_balance_updated)
-		UserManager.tokens_claimed.connect(_on_tokens_claimed)
-		print("✅ Connected to UserManager for blockchain auto-sync")
-	else:
-		print("⚠️ UserManager not found - blockchain sync disabled")
-
 	# Restore saved progress, then autosave on every change
 	load_from_file()
 	for sig in [monster_added, monster_removed, cocktail_added, cocktail_removed]:
 		sig.connect(_request_save.unbind(2))
 	coins_changed.connect(_request_save.unbind(1))
-	solana_changed.connect(_request_save.unbind(1))
 
 # Several changes in one frame are written as a single save at the end of the frame
 var _save_pending: bool = false
@@ -92,48 +65,6 @@ func _request_save():
 func _flush_save():
 	_save_pending = false
 	save_to_file()
-
-# ============================================================================
-# BLOCKCHAIN SYNC METHODS
-# ============================================================================
-
-# Called automatically when UserManager updates token balances
-func _on_balance_updated(balances: Dictionary):
-	print("📊 Token balances updated, syncing inventory...")
-	
-	# Update inventory based on new balances
-	for token_type in balances:
-		if token_to_cocktail.has(token_type):
-			var cocktail_name = token_to_cocktail[token_type]
-			var new_amount = balances[token_type]
-			
-			# Update cocktail count to match blockchain
-			var old_amount = cocktails[cocktail_name]
-			set_cocktail_count(cocktail_name, new_amount)
-			
-			if new_amount > old_amount:
-				print("  ✅ ", cocktail_name, ": ", old_amount, " → ", new_amount, " (+", new_amount - old_amount, ")")
-			elif new_amount < old_amount:
-				print("  ✅ ", cocktail_name, ": ", old_amount, " → ", new_amount, " (-", old_amount - new_amount, ")")
-
-# Called automatically when tokens are claimed
-func _on_tokens_claimed(token_type: String, amount: int):
-	print("🎁 Tokens claimed: ", token_type, " x", amount)
-	# Note: Inventory will be synced automatically via balance_updated signal
-
-# Manual sync with blockchain (optional - can be called anytime)
-func sync_with_blockchain():
-	if not UserManager.is_user_authenticated():
-		print("⚠️ Cannot sync - user not authenticated")
-		return
-	
-	print("🔄 Manually syncing inventory with blockchain...")
-	
-	# Fetch fresh balances (this will trigger _on_balance_updated)
-	await UserManager.fetch_token_balances()
-	
-	inventory_synced.emit()
-	print("✅ Manual sync complete")
 
 # ============================================================================
 # MONSTER MANAGEMENT METHODS
@@ -277,55 +208,13 @@ func add_cocktail(cocktail_name: String):
 	else:
 		print("⚠️ Unknown cocktail type: ", cocktail_name)
 
-# Collect a cocktail during gameplay (mints token on blockchain if authenticated)
+# Collect a cocktail during gameplay
 func collect_cocktail(cocktail_name: String) -> bool:
-	"""
-	Called when player collects a cocktail in-game.
-	This will mint the token on blockchain if authenticated.
-	"""
 	if not cocktails.has(cocktail_name):
 		print("⚠️ Unknown cocktail type: ", cocktail_name)
 		return false
-	
-	# If authenticated, mint token on blockchain
-	if UserManager.is_user_authenticated():
-		print("🎁 Collecting ", cocktail_name, " with blockchain minting...")
-		
-		# Get the token type for this cocktail
-		var token_type = _get_token_type_from_cocktail(cocktail_name)
-		if token_type == "":
-			print("⚠️ No token mapping for ", cocktail_name)
-			# Still add locally if no mapping
-			add_cocktail(cocktail_name)
-			return true
-		
-		# Small delay to prevent HTTP request conflicts if collecting multiple items quickly
-		await get_tree().create_timer(0.1).timeout
-		
-		# Mint token on blockchain. On success the balance sync updates the inventory.
-		var result = await UserManager.claim_tokens(token_type)
-		if result.get("success", false):
-			print("✅ Blockchain minting process complete")
-			return true
-
-		# Minting refused or failed (not enough hunt credits, daily limit, server down):
-		# keep the cocktail locally so the player does not lose it.
-		print("⚠️ Not minted (", result.get("error", "unknown error"), "), keeping it locally")
-		mint_failed.emit(cocktail_name, str(result.get("error", "")))
-		add_cocktail(cocktail_name)
-		return true
-	else:
-		# Offline mode - just add locally
-		print("📱 Collecting ", cocktail_name, " locally (offline mode)")
-		add_cocktail(cocktail_name)
-		return true
-
-# Helper function to convert cocktail name to token type
-func _get_token_type_from_cocktail(cocktail_name: String) -> String:
-	for token_type in token_to_cocktail:
-		if token_to_cocktail[token_type] == cocktail_name:
-			return token_type
-	return ""
+	add_cocktail(cocktail_name)
+	return true
 
 # Remove a cocktail from inventory
 func remove_cocktail(cocktail_name: String) -> bool:
@@ -366,30 +255,9 @@ func get_cocktail_count(cocktail_name: String) -> int:
 func get_all_cocktails() -> Dictionary:
 	return cocktails.duplicate()
 
-# Use cocktail in game with blockchain sync
+# Use (consume) a cocktail in game
 func use_cocktail(cocktail_name: String) -> bool:
-	"""Use/consume a cocktail with blockchain sync"""
-	# Check if user is authenticated for blockchain sync
-	if UserManager.is_user_authenticated():
-		print("🔥 Using ", cocktail_name, " with blockchain sync...")
-		
-		# Consume token on blockchain (this will auto-sync inventory)
-		var success = await UserManager.consume_tokens(cocktail_name, 1)
-		
-		if success:
-			print("✅ ", cocktail_name, " used and token burned on blockchain!")
-			# Inventory is already synced automatically
-			return true
-		else:
-			print("❌ Failed to burn token on blockchain")
-			return false
-	else:
-		# Offline mode - just remove locally
-		print("📱 Using ", cocktail_name, " locally (offline mode)")
-		if remove_cocktail(cocktail_name):
-			print("🎮 Used ", cocktail_name, " in game!")
-			return true
-		return false
+	return remove_cocktail(cocktail_name)
 
 # ============================================================================
 # SELLING/ECONOMY METHODS
@@ -413,17 +281,6 @@ func sell_cocktail_for_coins(cocktail_name: String) -> bool:
 	var price = cocktail_prices.get(cocktail_name, 0)
 	add_coins(price)
 	print("💰 Sold ", cocktail_name, " for ", price, " coins")
-	return true
-
-# Sell cocktail for Solana
-func sell_cocktail_for_solana(cocktail_name: String) -> bool:
-	if not remove_cocktail(cocktail_name):
-		return false
-	
-	var price = cocktail_solana_prices.get(cocktail_name, 0.0)
-	solana += price
-	solana_changed.emit(solana)
-	print("💎 Sold ", cocktail_name, " for ", price, " SOL. Total SOL: ", solana)
 	return true
 
 # ============================================================================
@@ -452,10 +309,6 @@ func remove_coins(amount: int) -> bool:
 func get_coins() -> int:
 	return coins
 
-# Get current Solana
-func get_solana() -> float:
-	return solana
-
 # ============================================================================
 # SAVE/LOAD FUNCTIONS
 # ============================================================================
@@ -475,8 +328,7 @@ func mark_hint_seen(id: String) -> void:
 	_request_save()
 
 # --- Saving -------------------------------------------------------------
-# saved_at is the unix time of the last real change; cloud sync uses it to pick the newer save.
-# cloud_wallet is the wallet this device's save was last synced with ("" = never synced).
+# saved_at is the unix time of the last real change.
 var saved_at: float = 0.0
 
 # Progress beyond the bag: shop upgrades, hunt wins and the daily streak
@@ -486,17 +338,15 @@ var total_wins: int = 0
 var streak: int = 0
 var last_win_day: String = ""
 signal upgrades_changed
-var cloud_wallet: String = ""
 var _applying_save: bool = false
 
-## The progress part of the save (what is uploaded to the cloud).
+## The progress part of the save.
 func to_save_dict() -> Dictionary:
 	return {
 		"version": 1,
 		"monsters": monsters.duplicate(),
 		"cocktails": cocktails.duplicate(),
 		"coins": coins,
-		"solana": solana,
 		"seen_hints": seen_hints.duplicate(),
 		"upgrades": upgrades.duplicate(),
 		"total_wins": total_wins,
@@ -509,15 +359,12 @@ func save_to_file(touch: bool = true):
 		saved_at = Time.get_unix_time_from_system()
 	var save_data := to_save_dict()
 	save_data["saved_at"] = saved_at
-	save_data["cloud_wallet"] = cloud_wallet
 	var file = FileAccess.open(save_path, FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(save_data))
 		file.close()
 	else:
 		push_warning("Failed to save inventory: " + str(FileAccess.get_open_error()))
-	if touch:
-		_schedule_cloud_upload()
 
 func load_from_file():
 	if not FileAccess.file_exists(save_path):
@@ -534,11 +381,10 @@ func load_from_file():
 		return
 	var save_data: Dictionary = json.data
 	saved_at = max(0.0, float(save_data.get("saved_at", 0.0)))
-	cloud_wallet = str(save_data.get("cloud_wallet", ""))
 	apply_save_dict(save_data)
 	print("💾 Inventory loaded: ", monsters, " ", cocktails, " coins=", coins)
 
-## Replaces progress with the given save (local file or cloud). Unknown keys are ignored.
+## Replaces progress with the given save (from the save file). Unknown keys are ignored.
 func apply_save_dict(save_data: Dictionary) -> void:
 	_applying_save = true
 	# Merge known keys only (JSON numbers load as float, so cast back to int)
@@ -551,7 +397,6 @@ func apply_save_dict(save_data: Dictionary) -> void:
 		for key in cocktails.keys():
 			cocktails[key] = max(0, int(saved_cocktails.get(key, 0)))
 	coins = max(0, int(save_data.get("coins", 0)))
-	solana = max(0.0, float(save_data.get("solana", 0.0)))
 	var saved_hints = save_data.get("seen_hints", {})
 	seen_hints = {}
 	if typeof(saved_hints) == TYPE_DICTIONARY:
@@ -566,79 +411,8 @@ func apply_save_dict(save_data: Dictionary) -> void:
 	streak = max(0, int(save_data.get("streak", 0)))
 	last_win_day = str(save_data.get("last_win_day", ""))
 	coins_changed.emit(coins)
-	solana_changed.emit(solana)
 	upgrades_changed.emit()
 	_applying_save = false
-
-# --- Cloud save ("Autosave" in the early concept diagram) ----------------
-# When a wallet is logged in, every save is also uploaded (at most once per CLOUD_UPLOAD_DELAY).
-# On login the newer of the local and cloud saves wins. The first time a device meets a wallet
-# that already has a cloud save, the player picks which one to keep.
-signal cloud_restored
-const CLOUD_UPLOAD_DELAY := 5.0
-var _cloud_upload_pending: bool = false
-
-func _cloud_ready() -> bool:
-	return has_node("/root/UserManager") and UserManager.is_user_authenticated() \
-		and UserManager.wallet_address != ""
-
-func _schedule_cloud_upload() -> void:
-	if _cloud_upload_pending or not _cloud_ready() or cloud_wallet != UserManager.wallet_address:
-		return
-	_cloud_upload_pending = true
-	await get_tree().create_timer(CLOUD_UPLOAD_DELAY, true).timeout
-	_cloud_upload_pending = false
-	if _cloud_ready():
-		await upload_to_cloud()
-
-func upload_to_cloud() -> void:
-	var result: Dictionary = await ApiManager.put_cloud_save(UserManager.get_auth_token(), to_save_dict(), saved_at)
-	if int(result.get("status", 200)) == 409:
-		# Another device saved newer progress: take it.
-		await sync_with_cloud()
-
-## Called after login. Returns once local and cloud saves agree (or the server can't be reached).
-func sync_with_cloud() -> void:
-	if not _cloud_ready():
-		return
-	var wallet: String = UserManager.wallet_address
-	var remote: Dictionary = await ApiManager.get_cloud_save(UserManager.get_auth_token())
-	if remote.has("error"):
-		return
-	var remote_save = remote.get("save")
-	var remote_at := float(remote.get("savedAt", 0))
-	var use_remote := false
-	var first_link := cloud_wallet != wallet
-	if typeof(remote_save) == TYPE_DICTIONARY:
-		if first_link:
-			# First sync of this device with this wallet: let the player choose.
-			use_remote = await CloudSavePrompt.ask(get_tree(), summarize(to_save_dict()), summarize(remote_save))
-		else:
-			use_remote = remote_at > saved_at
-	cloud_wallet = wallet
-	if use_remote:
-		apply_save_dict(remote_save)
-		saved_at = remote_at
-		save_to_file(false)
-		cloud_restored.emit()
-	elif remote_save == null or saved_at > remote_at or first_link:
-		if first_link and saved_at <= remote_at:
-			# The player kept this device's progress over a newer cloud save.
-			saved_at = max(Time.get_unix_time_from_system(), remote_at + 0.001)
-		save_to_file(false)
-		await upload_to_cloud()
-	else:
-		save_to_file(false)
-
-## One line describing a save, for the choice dialog.
-static func summarize(save_data: Dictionary) -> String:
-	var total_monsters := 0
-	var total_cocktails := 0
-	for v in (save_data.get("monsters", {}) as Dictionary).values():
-		total_monsters += int(v)
-	for v in (save_data.get("cocktails", {}) as Dictionary).values():
-		total_cocktails += int(v)
-	return "%d coins, %d monsters, %d cocktails" % [int(save_data.get("coins", 0)), total_monsters, total_cocktails]
 
 # Clear all inventory (useful for logout/reset)
 func clear_inventory():
@@ -654,14 +428,12 @@ func clear_inventory():
 		"Triple Blast": 0
 	}
 	coins = 0
-	solana = 0.0
 	seen_hints = {}
 	upgrades = {"hook_range": 0, "hook_speed": 0, "chamber_speed": 0}
 	total_wins = 0
 	streak = 0
 	last_win_day = ""
 	coins_changed.emit(coins)
-	solana_changed.emit(solana)
 	upgrades_changed.emit()
 	print("🗑️ Inventory cleared")
 
@@ -733,5 +505,4 @@ func print_status():
 		print("  ", cocktail, ": ", cocktails[cocktail])
 	print("Currency:")
 	print("  Coins: ", coins)
-	print("  Solana: ", solana)
 	print("========================\n")
