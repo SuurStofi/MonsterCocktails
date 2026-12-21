@@ -3,7 +3,7 @@
 All changes since build 1.2 (`monkok_31_10_25`, 31 Oct 2025).
 The project version in `project.godot` is still `1.2`; bump it when this is released.
 
-## [Unreleased] - 2026-12-06
+## [1.3] - 2026-12-21
 
 ### Added
 - **Monster customers at the SOL café.** Monsters walk up to the booth, queue and show the cocktail they want in a speech bubble. Tap one to sell it that cocktail for 60% more than "Sell for coins"; it hops, pays and walks off, and the queue moves up. If you don't have the cocktail it says "Make one in the converter"; if it waits too long it leaves. The path, monster pictures, prices, timing and queue are all set in the editor (`selling-spot/customers/`). This replaces the robot order board.
