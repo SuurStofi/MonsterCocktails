@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://coh7x3gpi5g1q"]
+[gd_scene load_steps=13 format=3 uid="uid://coh7x3gpi5g1q"]
 
 [ext_resource type="Texture2D" uid="uid://kss21v2v1um1" path="res://images/-├▒-+-+ 1.png" id="1_ahbva"]
 [ext_resource type="Script" uid="uid://vmfe4y0qxpik" path="res://selling-spot/start.gd" id="1_ukbem"]
@@ -9,6 +9,8 @@
 [ext_resource type="Script" uid="uid://ngylpoua22hr" path="res://selling-spot/button_marketplace.gd" id="7_vof2f"]
 [ext_resource type="Texture2D" uid="uid://cpbd7aebmbi0b" path="res://dependencies/Phantom-Wallet-ICON.png" id="8_4gqeo"]
 [ext_resource type="Texture2D" uid="uid://y6nwakx8ryql" path="res://Phantom_Icon_v2.png" id="8_ko3m1"]
+
+[ext_resource type="Script" path="res://selling-spot/cafe_ui.gd" id="20_cafeui"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_4gqeo"]
 font_size = 26
@@ -137,6 +139,9 @@ offset_top = 356.84436
 offset_right = 682.4226
 offset_bottom = 472.3476
 color = Color(0.21568628, 0.20392157, 0.1764706, 1)
+
+[node name="CafeUI" type="CanvasLayer" parent="."]
+script = ExtResource("20_cafeui")
 
 [connection signal="pressed" from="Start" to="Start" method="_on_pressed"]
 [connection signal="pressed" from="Start2" to="Start2" method="_on_pressed"]

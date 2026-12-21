@@ -155,11 +155,10 @@ func _show_reward(reward: Dictionary) -> void:
 		lines.append("Day %d streak: +%d coins" % [reward.streak, reward.streak_bonus])
 	label.text = "\n".join(lines)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UiStyle.style_label(label, 40)
+	UiStyle.style_label(label, 48)
 	label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
-	label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	label.position = Vector2(-300, -260)
-	label.custom_minimum_size = Vector2(600, 0)
+	label.custom_minimum_size = Vector2(1000, 0)
+	label.position = Vector2(congrats_panel.size.x / 2 - 500, congrats_panel.size.y * 0.58)
 	congrats_panel.add_child(label)
 
 func _show_lost_panel():

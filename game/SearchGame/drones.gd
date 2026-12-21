@@ -175,7 +175,7 @@ func _process(delta):
 			var screen_pos = (viewport_size / 2.0) + (offset_from_camera * camera.zoom)
 			
 			var panel = timer_ui.get_child(0)
-			panel.position = screen_pos + Vector2(-150, 60)  # Под дроном с большим отступом
+			panel.position = screen_pos + Vector2(-150, 150)  # below the drone and its scan beam
 	
 	update_timer_display()
 	_animate_scan(delta)

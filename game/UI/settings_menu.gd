@@ -50,10 +50,41 @@ func _connect_notices() -> void:
 			get_tree().reload_current_scene())
 
 func _process(_delta: float) -> void:
+	_check_orientation()
 	var scene := get_tree().current_scene
 	if scene != _last_scene:
 		_last_scene = scene
 		_update_visibility()
+
+# --- phones held upright -------------------------------------------------
+# The game is landscape only. On a portrait screen, cover it with a "turn sideways" note.
+var _rotate_layer: CanvasLayer = null
+
+func _check_orientation() -> void:
+	var size := DisplayServer.window_get_size()
+	var portrait := size.y > size.x * 1.1
+	if portrait and _rotate_layer == null:
+		_rotate_layer = CanvasLayer.new()
+		_rotate_layer.layer = 120
+		var bg := ColorRect.new()
+		bg.color = UiStyle.PANEL_BG
+		bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bg.mouse_filter = Control.MOUSE_FILTER_STOP
+		_rotate_layer.add_child(bg)
+		var label := Label.new()
+		label.text = "Turn your phone sideways\nto play Monster Cocktails"
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.set_anchors_preset(Control.PRESET_FULL_RECT)
+		UiStyle.style_label(label, 90)
+		_rotate_layer.add_child(label)
+		add_child(_rotate_layer)
+		get_tree().paused = true
+	elif not portrait and _rotate_layer != null:
+		_rotate_layer.queue_free()
+		_rotate_layer = null
+		if not is_open():
+			get_tree().paused = false
 
 # --- audio ---------------------------------------------------------------
 
@@ -166,6 +197,16 @@ func _build_panel() -> void:
 		_apply_volumes()
 		_save()
 		Sfx.play("click")))
+
+	var replay := Button.new()
+	replay.text = "Replay tutorial"
+	replay.custom_minimum_size = Vector2(0, 80)
+	UiStyle.style_button(replay, false, 32)
+	replay.pressed.connect(func():
+		GlobalInventory.seen_hints = {}
+		GlobalInventory.save_to_file()
+		replay.text = "Tutorial will show again")
+	_main_box.add_child(replay)
 
 	var reset := Button.new()
 	reset.text = "Reset progress"

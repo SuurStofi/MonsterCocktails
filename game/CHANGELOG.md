@@ -6,6 +6,14 @@ The project version in `project.godot` is still `1.2`; bump it when this is rele
 ## [Unreleased] - 2026-12-06
 
 ### Added
+- **Hunt zones.** The drone finds one of three zones: Dusty Flats (Easy), Cactus Canyon (Normal, after 1 win) and Bone Valley (Hard, after 3 wins). Zones change monster speed, hop chance and how early they spook, and pay a win bonus (5 / 15 / 40 coins). Tuning is in `Game/hunt_rules.gd`.
+- **Monster traits.** Blue hops more, Purple is quicker, Violet spooks earlier, Orange is slow and heavy.
+- **Daily streak.** The first win of each day pays 10 coins per streak day, up to 70 at day 7. Missing a day restarts it. The win panel lists the zone and streak bonuses.
+- **Café customer orders.** The robot from the unused art asks for a cocktail and pays 60% more than "Sell for coins". Serving takes one from the bag; then the next customer comes.
+- **Coin shop** in the café (coin-stack art): Longer rope (hook range +15% per level), Faster hook (+15% speed), Turbo converter (20% faster per level), 3 levels each. Upgrades are saved, including in the cloud save.
+- **Drone scanning beam.** The unused 5-frame scanning animation plays while the drone searches.
+- **Replay tutorial** button in Settings.
+- **"Turn your phone sideways"** cover on portrait screens; the web app asks for landscape.
 - **Saving.** Monsters, cocktails, coins and SOL are saved to `user://inventory_save.json` on every change and loaded on startup. A corrupt or missing save file starts a fresh game instead of crashing.
 - **Lost screen buttons.** The "You LOST" panel now has **Try again** and **Back to café** buttons, and says how many monsters you caught.
 - **Purple monster slot in the converter.** The converter now shows all four monster types: Blue, Purple, Violet, Orange.
@@ -33,6 +41,7 @@ The project version in `project.godot` is still `1.2`; bump it when this is rele
 - The currency display no longer prints a log line for every node added to the scene.
 
 ### Changed
+- **Smaller web build: 31.8 MB to 23.7 MB.** Unused files (old hunter sheets, suns, test grass, web-font leftovers) and licence-risk files (pngtree stock images, a Gemini image, unused Comic Sans variants) are left out of the export (`exclude_filter` in `export_presets.cfg`). They are still in the repo; see the unused-assets list.
 - **No point-blank catches.** The hook has to fly 180 px (`min_grab_distance`) before it can grab, and passes through monsters until then. Monsters further away get their chance to hop.
 - **Styled buttons and panels** (`UI/ui_style.gd`): the cocktail "Sell" popup (now centred, larger, no emoji the font cannot draw), the lost-panel buttons, the converter's chamber panel ("Make cocktail" / "Empty chamber", which cocktail it will make) and the cocktail list's "Sell" buttons (were "Interact").
 - **Music is MP3.** Both tracks were 192 kHz / 32-bit WAV (282 MB); they are now 192 kbps MP3 (4.4 MB). Looping is unchanged (handled by `MusicManager`).
