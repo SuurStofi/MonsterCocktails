@@ -3,11 +3,21 @@
 All changes since build 1.2 (`monkok_31_10_25`, 31 Oct 2025).
 The project version in `project.godot` is still `1.2`; bump it when this is released.
 
+## [Unreleased]
+
+### Removed
+- **Phantom wallet and all blockchain features.** The game is now fully offline. Gone: wallet login (`wallet_manager.gd`), the server client (`api_manager.gd`, `user_manager.gd`), the café wallet button and "Phantom Wallet Status" label, token minting and burning, server-tracked hunts, the "Sell for Solana" marketplace button, the SOL balance, cloud save (with its choice dialog), and the glitch-screen notice that reported wallet errors. Progress is kept in the local save only. Old saves still load; their `solana` and `cloud_wallet` fields are ignored.
+
+### Fixed
+- **Music was nearly silent.** Both tracks are mastered quiet and were played 15 dB lower on top of that. They now play at full level, and the Music slider in Settings turns them down.
+- **Music stopped on the loading screen and in the shop.** Scenes without their own track now keep the current one, and the same track carries on between scenes instead of restarting. Music also keeps playing while the game is paused.
+- **App icon.** The icon file pointed at a picture on someone's Windows PC, so Godot showed a blank icon. A new `icon.png` (the Monster Cocktails logo on a purple tile) is used for the project, the web/PWA icons and the Windows build.
+
 ## [1.3] - 2026-12-21
 
 ### Added
 - **Monster customers at the SOL café.** Monsters walk up to the booth, queue and show the cocktail they want in a speech bubble. Tap one to sell it that cocktail for 60% more than "Sell for coins"; it hops, pays and walks off, and the queue moves up. If you don't have the cocktail it says "Make one in the converter"; if it waits too long it leaves. The path, monster pictures, prices, timing and queue are all set in the editor (`selling-spot/customers/`). This replaces the robot order board.
-- **Hand-drawn menus and buttons.** Every panel and button (settings, shop, search menu and timer, hints, converter, coin counter, notices) now uses drawn pictures with wobbly ink outlines and marker shading, in `UI/art/drawn/`, so they match the game's drawn art.
+- **Hand-drawn menus and buttons.** Every panel and button (settings, shop, search menu and timer, hints, converter, coin counter) now uses drawn pictures with wobbly ink outlines and marker shading, in `UI/art/drawn/`, so they match the game's drawn art.
 - **Flying hat (UFO) in the hunt.** The sombrero flies in from the sky, comes down and drops the hunter onto the ground, then the hunt starts. During the hunt it drifts above the player; when a box lands on a caught monster it flies over and beams the box up. Scene: `Game/ufo/ufo_hat.tscn`, every value in the Inspector.
 - **Search hat beam only on a find.** The hat flies with no beam while searching and shines the blue beam down once monsters are found.
 - **Shop is its own scene** (`selling-spot/shop/shop.tscn`) with one editable row scene per upgrade. The café's coin stack opens it.

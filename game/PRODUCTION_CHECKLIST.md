@@ -1,5 +1,7 @@
 # Production checklist
 
+> **Note (after 1.3):** the Phantom wallet, token, marketplace and cloud-save code was removed from the game, which is now offline only. Items below about wallet login, minting, the marketplace and cloud save apply only if that integration comes back.
+
 What still has to happen before Monster Cocktails can ship, and before more than one person can work on it safely.
 Status as of 2026-12-06, after the fixes listed in `CHANGELOG.md`.
 

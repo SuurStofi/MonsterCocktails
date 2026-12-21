@@ -19,7 +19,7 @@ config/version="1.3"
 run/main_scene="uid://c6ho827heqn5o"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/image="uid://ca33p8vgg0s1p"
-config/icon="uid://cigpat06ngdm"
+config/icon="res://icon.png"
 
 [autoload]
 
@@ -27,9 +27,6 @@ Globals="*res://globals.gd"
 SceneTransition="*res://SceneTransition.gd"
 SceneInOut="*res://SceneInOut.gd"
 CurrencyDisplay="*res://Currency/currency_display.tscn"
-WalletManager="*res://wallet_manager.gd"
-ApiManager="*res://api_manager.gd"
-UserManager="*res://user_manager.gd"
 Settings="*res://UI/settings_menu.gd"
 MusicManager="*res://MusicManager/music_manager.gd"
 GlobalInventory="*res://global_inventory.gd"

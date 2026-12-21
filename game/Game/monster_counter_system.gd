@@ -4,8 +4,6 @@
 #   caught >= goal -> CongratsPanel, then back to the café after congrats_delay
 #   otherwise      -> LostPanel with "Try again" and "Back to café" buttons
 # Caught monsters are already in GlobalInventory, so they are kept either way.
-# When the player is logged in, the hunt is also reported to the server: caught monsters
-# become credits there, and minting a cocktail token spends them.
 extends Node
 
 # UI References
@@ -23,7 +21,6 @@ var monsters_caught: int = 0
 var monsters_escaped: int = 0
 var total_monsters: int = 0
 var round_over: bool = false
-var hunt_id: String = ""
 
 # {instance_id: {captured: bool, exists: bool, name: String}}
 var tracked_monsters: Dictionary = {}
@@ -55,31 +52,11 @@ func _ready():
 		push_warning("Monsters node not found")
 
 	_update_counter()
-	_start_server_hunt()
 	HintOverlay.show_once(self, "hunt", PackedStringArray([
 		"Catch the monsters! Press the attack button to fire your hook straight ahead.",
 		"Monsters run when you come close, and can hop over the hook. Point-blank shots miss, so keep some distance.",
 		"Catch them all before they escape. Caught monsters go to your bag; turn them into cocktails in the converter.",
 	]))
-
-func _start_server_hunt():
-	if not UserManager.is_user_authenticated():
-		return
-	var response = await ApiManager.start_hunt(UserManager.get_auth_token())
-	hunt_id = str(response.get("huntId", ""))
-	if hunt_id == "":
-		push_warning("Hunt not registered on the server: " + str(response.get("error", "")))
-
-func _finish_server_hunt():
-	if hunt_id == "" or not UserManager.is_user_authenticated():
-		return
-	var id := hunt_id
-	hunt_id = ""
-	var response = await ApiManager.finish_hunt(UserManager.get_auth_token(), id, monsters_caught)
-	if response.has("monsterCredits"):
-		print("🎟️ Server monster credits: ", response["monsterCredits"])
-	else:
-		push_warning("Hunt result not accepted by the server: " + str(response.get("error", "")))
 
 func _goal() -> int:
 	if catch_goal <= 0:
@@ -128,12 +105,10 @@ func _check_round_end():
 		return
 	if monsters_caught >= _goal():
 		round_over = true
-		_finish_server_hunt()
 		Sfx.play("win", 0.0)
 		_show_congrats_panel()
 	elif monsters_caught + monsters_escaped >= total_monsters:
 		round_over = true
-		_finish_server_hunt()
 		Sfx.play("lose", 0.0)
 		_show_lost_panel()
 

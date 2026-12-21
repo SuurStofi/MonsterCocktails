@@ -8,8 +8,8 @@ var player: AudioStreamPlayer = null
 @export var exploration_theme: AudioStream = preload("res://MusicManager/Music/Menu_OST.mp3")
 
 # --- Volumes ---
-@export var main_theme_volume_db: float = -15.0
-@export var exploration_volume_db: float = -15.0
+@export var main_theme_volume_db: float = 0.0  ## The tracks are mastered quiet; players turn music down in Settings
+@export var exploration_volume_db: float = 0.0
 
 # --- Music Length Settings (in seconds, 0 = play full track) ---
 @export_group("Track Length Settings")
@@ -32,7 +32,8 @@ var player: AudioStreamPlayer = null
 	"res://SearchGame/search_game.tscn",
 	"res://SearchGame/drones.tscn",
 	"res://selling-spot/selling-spot.tscn",
-	"res://Convertor/Convert.tscn"
+	"res://Convertor/Convert.tscn",
+	"res://selling-spot/shop/shop.tscn"
 ]
 
 # --- Debug Settings ---
@@ -51,6 +52,7 @@ func _ready():
 		print("=== MusicManager _ready() called ===")
 	
 	# Create the AudioStreamPlayer if it doesn't exist
+	process_mode = Node.PROCESS_MODE_ALWAYS  # keep playing while the game is paused
 	player = AudioStreamPlayer.new()
 	add_child(player)
 	player.name = "Player"
@@ -163,15 +165,17 @@ func _play_music_for_scene(scene_path: String):
 				print("  exploration_scenes[", i, "]: '", exploration_scenes[i], "'")
 				print("  Match: ", exploration_scenes[i] == scene_path)
 	
-	# Play or stop music
-	if new_stream:
+	# Play or switch music. The same track already playing carries on without restarting.
+	if new_stream and new_stream == player.stream and player.playing:
+		player.volume_db = new_volume
+	elif new_stream:
 		if enable_debug_logs:
 			print("Playing music - Volume: ", new_volume, " Start: ", start_time, " Length: ", length, " Loop: ", should_loop)
 		_play_music_with_settings(new_stream, new_volume, start_time, length, should_loop)
-	else:
-		if enable_debug_logs:
-			print("No music stream found for this scene, stopping music")
-		stop_music()
+	elif not player.playing:
+		# Scenes in neither list (the loading screen, popups) keep the current track.
+		# Nothing is playing yet, so start the main theme rather than stay silent.
+		_play_music_with_settings(main_theme, main_theme_volume_db, main_theme_start_time, main_theme_length, main_theme_loop)
 
 func _play_music_with_settings(stream: AudioStream, volume_db: float, start_time: float, length: float, should_loop: bool):
 	"""Play music with custom start time and length"""

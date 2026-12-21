@@ -37,18 +37,6 @@ func _ready() -> void:
 	_build_gear()
 	_build_panel()
 	_update_visibility()
-	_connect_notices.call_deferred()  # GlobalInventory and WalletManager load after this autoload
-
-# Problems the player should hear about get the glitch-screen notice.
-func _connect_notices() -> void:
-	GlobalInventory.mint_failed.connect(func(cocktail_name, _reason):
-		ErrorNotice.show_notice(get_tree(), "Connection glitch",
-			"%s could not be sent to your wallet right now. It is safe in your bag; try again later." % cocktail_name))
-	WalletManager.authentication_failed.connect(func(error):
-		ErrorNotice.show_notice(get_tree(), "Login glitch", "Could not log in with your wallet: %s" % error))
-	GlobalInventory.cloud_restored.connect(func():
-		if get_tree().current_scene:
-			get_tree().reload_current_scene())
 
 func _process(_delta: float) -> void:
 	_check_orientation()
@@ -232,7 +220,7 @@ func _build_panel() -> void:
 	stack.add_child(_confirm_box)
 
 	var warn := Label.new()
-	warn.text = "Reset all progress?\nMonsters, cocktails, coins and seen tutorials will be deleted, here and in your cloud save. Tokens already in your wallet are not affected."
+	warn.text = "Reset all progress?\nMonsters, cocktails, coins and seen tutorials will be deleted."
 	warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	warn.custom_minimum_size = Vector2(680, 0)
