@@ -22,6 +22,11 @@ func frames(n: int = 1) -> void:
 	for i in n:
 		await get_tree().physics_frame
 
+## Waits for n process (idle) frames; use this for code that runs in _process.
+func idle_frames(n: int = 1) -> void:
+	for i in n:
+		await get_tree().process_frame
+
 ## Optional per-test setup and cleanup.
 func before_each() -> void:
 	pass

@@ -61,16 +61,55 @@ func test_shop_scene_buys() -> void:
 	shop.queue_free()
 	await frames(1)
 
-func test_order_board_serves() -> void:
-	var board = load("res://selling-spot/order_board.tscn").instantiate()
-	add_child(board)
+func _make_spawner() -> CustomerSpawner:
+	var cafe: Node = load("res://selling-spot/selling-spot.tscn").instantiate()
+	var spawner: CustomerSpawner = cafe.get_node("CustomerLayer/CustomerSpawner")
+	spawner.get_parent().remove_child(spawner)
+	cafe.free()
+	spawner.first_customer_delay = 9999.0  # tests spawn by hand
+	add_child(spawner)
+	return spawner
+
+func test_customer_walks_up_and_buys() -> void:
+	var spawner := _make_spawner()
 	await frames(1)
-	var wanted: String = board.current_order
-	check(board.get_node("%Serve").disabled, "nothing to serve")
-	GlobalInventory.add_cocktail(wanted)
+	var c := spawner.spawn_customer()
+	c.walk_speed = 100000.0
+	await idle_frames(4)
+	check_eq(c.state, CafeCustomer.State.WAIT, "waiting at the counter")
+	check_eq(c.position.x, spawner.get_node("Counter").position.x, "first in the queue stands at the counter")
+	check(not c.try_serve(), "no cocktail, no sale")
+	GlobalInventory.add_cocktail(c.order)
+	var price := c.price
+	GlobalInventory.add_cocktail(c.order)
+	check(c.try_serve(), "sold")
+	check(not c.try_serve(), "a second tap does not sell again")
+	check_eq(GlobalInventory.cocktails[c.order], 1, "only one cocktail handed over")
+	check_eq(GlobalInventory.coins, price, "paid")
+	check_eq(price, spawner.order_price(c.order), "price includes the bonus")
+	spawner.queue_free()
 	await frames(1)
-	board.get_node("%Serve").pressed.emit()
-	check_eq(GlobalInventory.cocktails[wanted], 0, "cocktail served")
-	check_eq(GlobalInventory.coins, board.order_price(wanted), "paid the order price")
-	board.queue_free()
+
+func test_queue_moves_up() -> void:
+	var spawner := _make_spawner()
 	await frames(1)
+	var a := spawner.spawn_customer()
+	var b := spawner.spawn_customer()
+	for c in [a, b]:
+		c.walk_speed = 100000.0
+	await idle_frames(4)
+	check(b.position.x > a.position.x, "second customer queues behind")
+	a.patience = 0.01
+	a._wait_left = 0.0
+	await idle_frames(4)
+	check_eq(spawner.queue.size(), 1, "tired customer left the queue")
+	check_eq(b.position.x, spawner.get_node("Counter").position.x, "next customer moved up")
+	spawner.queue_free()
+	await frames(1)
+
+func test_drawn_styles_load() -> void:
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		check(UiStyle.button_box("orange", state).texture != null, "orange " + state)
+		check(UiStyle.button_box("purple", state).texture != null, "purple " + state)
+	check(UiStyle.panel_box().texture != null, "panel")
+	check(UiStyle.small_panel_box().texture != null, "chip")

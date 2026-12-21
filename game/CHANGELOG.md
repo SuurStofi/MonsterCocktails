@@ -6,10 +6,12 @@ The project version in `project.godot` is still `1.2`; bump it when this is rele
 ## [Unreleased] - 2026-12-06
 
 ### Added
+- **Monster customers at the SOL café.** Monsters walk up to the booth, queue and show the cocktail they want in a speech bubble. Tap one to sell it that cocktail for 60% more than "Sell for coins"; it hops, pays and walks off, and the queue moves up. If you don't have the cocktail it says "Make one in the converter"; if it waits too long it leaves. The path, monster pictures, prices, timing and queue are all set in the editor (`selling-spot/customers/`). This replaces the robot order board.
+- **Hand-drawn menus and buttons.** Every panel and button (settings, shop, search menu and timer, hints, converter, coin counter, notices) now uses drawn pictures with wobbly ink outlines and marker shading, in `UI/art/drawn/`, so they match the game's drawn art.
 - **Flying hat (UFO) in the hunt.** The sombrero flies in from the sky, comes down and drops the hunter onto the ground, then the hunt starts. During the hunt it drifts above the player; when a box lands on a caught monster it flies over and beams the box up. Scene: `Game/ufo/ufo_hat.tscn`, every value in the Inspector.
 - **Search hat beam only on a find.** The hat flies with no beam while searching and shines the blue beam down once monsters are found.
 - **Shop is its own scene** (`selling-spot/shop/shop.tscn`) with one editable row scene per upgrade. The café's coin stack opens it.
-- **Editable UI for the team.** Café order board is a scene (`selling-spot/order_board.tscn`); shared theme `UI/game_theme.tres`; guide in `EDITING.md`.
+- **Editable UI for the team.** Shared theme `UI/game_theme.tres`; guide in `EDITING.md`.
 - Tests: UFO pick-up, intro drop, shop purchase, order serve (30 tests). The test runner now fails a test that crashes before its first check, and CI fails on any script error.
 - **Hunt zones.** The drone finds one of three zones: Dusty Flats (Easy), Cactus Canyon (Normal, after 1 win) and Bone Valley (Hard, after 3 wins). Zones change monster speed, hop chance and how early they spook, and pay a win bonus (5 / 15 / 40 coins). Tuning is in `Game/hunt_rules.gd`.
 - **Monster traits.** Blue hops more, Purple is quicker, Violet spooks earlier, Orange is slow and heavy.
