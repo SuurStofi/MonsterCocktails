@@ -19,7 +19,22 @@ The project version in `project.godot` is still `1.2`; bump it when this is rele
   - On the hook: `max_distance`.
   - On the MonsterCounterSystem node: `catch_goal`.
 
+- **Sound effects:** hook fire, catch, box landing, miss, monster hop, cocktail done, coins, win, lose and button clicks (`Sfx` autoload). They are synthesized placeholders (`tools/make_sfx.py`); replace the WAVs in `Sfx/sounds/` with designed sounds of the same name.
+- **Automated tests** in `tests/` (inventory, saving, hunt rules, hook reach, converter), run headless by CI.
+- **First-time hints** in the hunt and the converter. They pause the game, and the save file remembers that they were seen. They carry the wooden "Tutorial" sign from the early concept art (`UI/art/tutorial_sign.png`).
+- **Cloud save** (the "Autosave" box in the early concept diagram). When a wallet is logged in, progress is also backed up on the server (`GET`/`PUT /game/save`), at most every 5 s. On login the newer save wins. The first time a device meets a wallet that already has a cloud save, a "Cloud save found" dialog lets the player keep either one. An older upload never overwrites a newer cloud save (the server answers 409). The server checks and trims the save and never uses it for minting.
+- **Glitch notice** (`UI/error_notice.gd`) using the glitched "DEBUG" screen from the concept art. It tells the player when a cocktail could not be sent to their wallet (the cocktail stays in the bag) or a wallet login failed. Before, these failures were silent.
+- **Settings menu** (`Settings` autoload, `UI/settings_menu.gd`). The orange gear from the concept art sits next to the coin counter in the café, search and converter screens. It has music and sound sliders (saved to `user://settings.cfg`, on new `Music` and `SFX` audio buses) and **Reset progress**, which asks first. The hunt keeps its own pause menu.
+
+### Fixed (found in play-testing)
+- **First hunt could soft-lock.** The hunt hint paused the game while the scene fade-in was still running, so the screen stayed black and the hint could not be clicked. The fade now runs while paused, and hints wait for it to finish and draw above the hunt UI.
+- **Café booth was only half clickable.** The booth's dark window and the robot picture took the clicks meant for the converter button; only the sign worked. They now ignore the mouse.
+- **Search screen didn't say what to do next.** When the search ends it now says "Monsters found! Tap the drone".
+- The currency display no longer prints a log line for every node added to the scene.
+
 ### Changed
+- **No point-blank catches.** The hook has to fly 180 px (`min_grab_distance`) before it can grab, and passes through monsters until then. Monsters further away get their chance to hop.
+- **Styled buttons and panels** (`UI/ui_style.gd`): the cocktail "Sell" popup (now centred, larger, no emoji the font cannot draw), the lost-panel buttons, the converter's chamber panel ("Make cocktail" / "Empty chamber", which cocktail it will make) and the cocktail list's "Sell" buttons (were "Interact").
 - **Music is MP3.** Both tracks were 192 kHz / 32-bit WAV (282 MB); they are now 192 kbps MP3 (4.4 MB). Looping is unchanged (handled by `MusicManager`).
 - **The converter uses the monsters you catch.** Each slot's count comes from your inventory. Monsters are used up only when a cocktail finishes, so leaving the converter mid-way loses nothing.
 - **Win/lose rules.** The round ends when every monster is caught or has escaped. You win by catching all of them, or `catch_goal` if set. Caught monsters stay in your inventory either way.
@@ -36,6 +51,7 @@ The project version in `project.godot` is still `1.2`; bump it when this is rele
 - **A failed mint keeps the cocktail** in the local inventory instead of losing it.
 
 ### Fixed
+- **Music manager error** when a node added to the root was freed within 0.1 s.
 - **Free cocktails.** The converter no longer refills 3 free zombies on every visit.
 - **Too easy to "win".** Catching 1 monster and letting 3 escape used to show the win screen. That is now a loss.
 - **Drone search timer** never appeared, because `add_child()` failed during `_ready()`.

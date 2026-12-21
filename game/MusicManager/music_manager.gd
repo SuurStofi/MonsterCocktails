@@ -55,7 +55,7 @@ func _ready():
 	add_child(player)
 	player.name = "Player"
 	player.autoplay = false
-	player.bus = "Master"
+	player.bus = "Music"  # bus made by the Settings autoload; falls back to Master
 	
 	if enable_debug_logs:
 		print("AudioStreamPlayer created")
@@ -106,6 +106,9 @@ func _on_scene_loaded(node: Node):
 		
 		# Small delay to ensure scene is fully loaded
 		await get_tree().create_timer(0.1).timeout
+		# The node may already be gone (for example a popup freed within 0.1 s)
+		if not is_instance_valid(node):
+			return
 		
 		if enable_debug_logs:
 			print("Scene file path: ", node.scene_file_path)

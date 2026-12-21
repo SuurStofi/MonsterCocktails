@@ -25,8 +25,6 @@ func _on_scene_changed(_node):
 
 func _check_and_update_visibility():
 	var current_scene = get_tree().current_scene
-	if current_scene:
-		print("🔍 Current scene: ", current_scene.name)
 	
 	# Check if should hide
 	if _should_hide():

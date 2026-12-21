@@ -7,6 +7,8 @@ var is_transitioning = false
 
 func _ready():
 	layer = 100  # Поверх всех элементов
+	# Keep fading while the game is paused (for example under a hint), or the screen stays black
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	
 	# Создаем ColorRect программно
 	color_rect = ColorRect.new()

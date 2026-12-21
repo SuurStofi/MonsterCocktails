@@ -43,6 +43,8 @@ Autoloads (`game/project.godot`):
 - `MusicManager`: music per scene
 - `GlobalInventory` (`res://global_inventory.gd`): monsters, cocktails, coins; saves to `user://inventory_save.json`
 
+Tests: `godot --headless --path game res://tests/run_tests.tscn` (exit code 1 on failure).
+
 Export: Project → Export. Presets: **Web** (writes to `../release/itch-web/index.html`, outside the repo) and **Windows Desktop**.
 
 High-level architecture (Godot client)
@@ -99,6 +101,8 @@ Tests: `npm test` (unit) and `npm run test:integration` (in-memory MongoDB, Sola
 
 How minting works: the game calls `POST /game/hunt/start` and `POST /game/hunt/finish` around each hunt; caught monsters become credits on the server. `POST /tokens/mint` spends 1, 2 or 3 credits (Apple Juice, Orange Juice, Grape Soda), with a daily cap and cooldown per wallet. The limits are in `backend/config/rules.js` and can be set with environment variables (see `backend/.envExample`).
 
+Cloud save: when a wallet is logged in, the game also backs up its local progress with `GET`/`PUT /game/save` (checked and trimmed by `backend/utils/save.js`). The server never uses this backup for minting or the marketplace.
+
 Marketplace: a listing needs the seller's escrow deposit signature, and a purchase needs the buyer's SOL payment signature. Both are checked on chain and can be used once.
 
 Never commit `.env` or keypair files. The root `.gitignore` ignores `*.json` for this reason (except `package.json`, `package-lock.json`, `tsconfig.json` and the Godot project's files).
@@ -110,6 +114,10 @@ cd markerplace
 npm install
 npm run dev      # or: npm run build && npm run preview
 ```
+
+## CI
+
+`.github/workflows/ci.yml` runs on every pull request and push to `main`: backend unit and integration tests, the marketplace build, the game tests, and a web export (downloadable as the `web-build` artifact).
 
 ## Docs
 

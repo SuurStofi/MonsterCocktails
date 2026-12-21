@@ -26,8 +26,8 @@ func _ready():
 	
 	# Create title
 	var title = Label.new()
-	title.text = "🍹 Cocktails"
-	title.add_theme_font_size_override("font_size", 16)
+	title.text = "Cocktails"
+	UiStyle.style_label(title, 24)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
 	

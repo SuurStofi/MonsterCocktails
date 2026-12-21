@@ -4,6 +4,7 @@ import rateLimit from 'express-rate-limit';
 import User from '../models/User.js';
 import { authenticateToken } from '../middleware/auth.js';
 import { RULES } from '../config/rules.js';
+import { sanitizeSave } from '../utils/save.js';
 
 const router = express.Router();
 
@@ -91,6 +92,55 @@ router.get('/status', authenticateToken, async (req, res) => {
       mintDailyCap: RULES.MINT_DAILY_CAP,
       mintCooldownSeconds: RULES.MINT_COOLDOWN_SECONDS,
     });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+const saveLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 30,
+  message: { error: 'Too many save requests. Please slow down.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Cloud save: the game's latest backup, or null if there is none yet.
+router.get('/save', saveLimiter, authenticateToken, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.userId).select('cloudSave cloudSaveAt');
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    res.json({ save: user.cloudSave ?? null, savedAt: user.cloudSaveAt || 0 });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// Upload a backup. An older save than the stored one is refused with 409, so a device with
+// stale progress cannot overwrite newer progress from another device.
+router.put('/save', saveLimiter, authenticateToken, async (req, res) => {
+  try {
+    const checked = sanitizeSave(req.body?.save, Number(req.body?.savedAt));
+    if (checked.error) {
+      return res.status(400).json({ error: checked.error });
+    }
+    const updated = await User.findOneAndUpdate(
+      { _id: req.user.userId, cloudSaveAt: { $not: { $gte: checked.savedAt } } },
+      { $set: { cloudSave: checked.save, cloudSaveAt: checked.savedAt } },
+      { new: true }
+    ).select('cloudSaveAt');
+    if (!updated) {
+      const user = await User.findById(req.user.userId).select('cloudSaveAt');
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+      return res.status(409).json({ error: 'A newer save exists', savedAt: user.cloudSaveAt });
+    }
+    res.json({ savedAt: updated.cloudSaveAt });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Server error' });

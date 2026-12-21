@@ -43,7 +43,9 @@ func _ready():
 	else:
 		push_warning("GlobalInventory.monster_added not found, catches will not be counted")
 
-	monsters_node = get_tree().current_scene.find_child("Monsters", true, false)
+	# Search this level (the scene that owns this node), not whatever scene is current
+	var level: Node = owner if owner else get_tree().current_scene
+	monsters_node = level.find_child("Monsters", true, false)
 	if monsters_node:
 		for child in monsters_node.get_children():
 			if child is CharacterBody2D:
@@ -54,6 +56,11 @@ func _ready():
 
 	_update_counter()
 	_start_server_hunt()
+	HintOverlay.show_once(self, "hunt", PackedStringArray([
+		"Catch the monsters! Press the attack button to fire your hook straight ahead.",
+		"Monsters run when you come close, and can hop over the hook. Point-blank shots miss, so keep some distance.",
+		"Catch them all before they escape. Caught monsters go to your bag; turn them into cocktails in the converter.",
+	]))
 
 func _start_server_hunt():
 	if not UserManager.is_user_authenticated():
@@ -122,10 +129,12 @@ func _check_round_end():
 	if monsters_caught >= _goal():
 		round_over = true
 		_finish_server_hunt()
+		Sfx.play("win", 0.0)
 		_show_congrats_panel()
 	elif monsters_caught + monsters_escaped >= total_monsters:
 		round_over = true
 		_finish_server_hunt()
+		Sfx.play("lose", 0.0)
 		_show_lost_panel()
 
 func _show_congrats_panel():
@@ -161,9 +170,8 @@ func _add_lost_panel_buttons():
 	for entry in [["Try again", restart_game], ["Back to café", _return_to_scene]]:
 		var btn := Button.new()
 		btn.text = entry[0]
-		btn.custom_minimum_size = Vector2(280, 80)
-		btn.add_theme_font_size_override("font_size", 32)
-		btn.focus_mode = Control.FOCUS_NONE
+		btn.custom_minimum_size = Vector2(300, 90)
+		UiStyle.style_button(btn, entry[0] == "Try again", 34)
 		btn.pressed.connect(entry[1])
 		box.add_child(btn)
 

@@ -328,6 +328,7 @@ func _animate_piston(delta):
 # Internal: finish the processing
 func _finish_processing():
 	var cocktail = _determine_cocktail()
+	Sfx.play("converter_done", 0.0)
 	
 	print("Processing complete! Created: ", cocktail.name)
 

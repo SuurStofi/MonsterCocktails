@@ -14,6 +14,12 @@ const SHOOT_SPEED: float = 800.0
 const RETRACT_SPEED: float = 600.0
 # How far the hook flies before it comes back (was 400)
 @export var max_distance: float = 550.0
+# The hook cannot grab anything during the first part of its flight, so running up to a
+# monster and firing point-blank does not work. Monsters further away get a chance to hop.
+@export var min_grab_distance: float = 180.0
+var start_position: Vector2 = Vector2.ZERO
+var has_start_position: bool = false
+var armed: bool = false
 
 # Box drop settings
 @export var box_fall_duration: float = 2.0  # Time in seconds for box to fall
@@ -34,7 +40,8 @@ func _ready() -> void:
 	
 	# Set collision: Hook = Layer 2, collides with Monsters (3) + Ground (4)
 	collision_layer = 2
-	collision_mask = 12  # 3 + 4 = 8 + 4 = 12
+	# Ground only until armed, so an unarmed hook passes through monsters (see _update_armed)
+	collision_mask = 8
 	
 	# Connect RigidBody2D collision (for ground)
 	body_entered.connect(_on_body_entered)
@@ -71,7 +78,7 @@ func _setup_detection_area() -> void:
 	print("🎯 Detection area setup complete")
 
 func _on_monster_detected(body: Node2D) -> void:
-	if state != HookState.SHOOTING:
+	if state != HookState.SHOOTING or not armed:
 		return
 	
 	print("🎯 Area detected: ", body.name, " | Group check: ", body.is_in_group("monsters"))
@@ -90,6 +97,8 @@ func _physics_process(delta: float) -> void:
 	
 	match state:
 		HookState.SHOOTING:
+			if not armed:
+				_update_armed()
 			# Force straight trajectory
 			if has_meta("shoot_direction"):
 				var dir = get_meta("shoot_direction")
@@ -97,6 +106,7 @@ func _physics_process(delta: float) -> void:
 			
 			if distance > max_distance:
 				print("🪝 Hook: Max distance reached, retracting")
+				Sfx.play("miss")
 				_start_retract()
 		
 		HookState.ATTACHED:
@@ -122,6 +132,22 @@ func _physics_process(delta: float) -> void:
 			
 			if distance < 50.0:
 				_return_to_player()
+
+# Arm the hook once it has flown min_grab_distance. A monster it is already inside at that
+# moment is grabbed then (Area2D only reports bodies when they enter).
+func _update_armed() -> void:
+	if not has_start_position:
+		start_position = global_position
+		has_start_position = true
+	if global_position.distance_to(start_position) < min_grab_distance:
+		return
+	armed = true
+	collision_mask = 12  # Monsters (layer 3 = 4) + Ground (layer 4 = 8)
+	for body in detection_area.get_overlapping_bodies():
+		if body.is_in_group("monsters") and state == HookState.SHOOTING:
+			linear_velocity = Vector2.ZERO
+			_attach_to_monster(body)
+			return
 
 func _integrate_forces(physics_state: PhysicsDirectBodyState2D) -> void:
 	if state == HookState.SHOOTING and has_meta("shoot_direction"):
@@ -151,6 +177,7 @@ func _attach_to_monster(monster: Node2D) -> void:
 	print("🪝 Attached to monster:", monster.name)
 
 func _capture_monster() -> void:
+	Sfx.play("catch")
 	if caught_body == null or not is_instance_valid(caught_body):
 		_return_to_player()
 		return
@@ -263,6 +290,7 @@ func _drop_static_box_on_monster() -> void:
 	
 	# When the tween completes, handle the impact
 	tween.finished.connect(func():
+		Sfx.play("box_drop")
 		print("💥 Box hit the monster!")
 		
 		# Small delay before cleanup
@@ -289,6 +317,8 @@ func _return_to_player() -> void:
 	queue_free()
 
 func set_direction(dir: float) -> void:
+	start_position = global_position
+	has_start_position = true
 	linear_velocity = Vector2(SHOOT_SPEED * dir, 0)
 	set_meta("shoot_direction", dir)
 	

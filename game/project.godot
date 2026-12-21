@@ -30,8 +30,10 @@ CurrencyDisplay="*res://Currency/currency_display.tscn"
 WalletManager="*res://wallet_manager.gd"
 ApiManager="*res://api_manager.gd"
 UserManager="*res://user_manager.gd"
+Settings="*res://UI/settings_menu.gd"
 MusicManager="*res://MusicManager/music_manager.gd"
 GlobalInventory="*res://global_inventory.gd"
+Sfx="*res://Sfx/sfx.gd"
 
 [display]
 

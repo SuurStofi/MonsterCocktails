@@ -101,3 +101,22 @@ test('credits cap at MAX_MONSTER_CREDITS', async () => {
   const r = await (await fetch(base + '/game/status', { headers: { authorization: 'Bearer ' + token } })).json();
   assert.equal(r.monsterCredits, 12);
 });
+
+test('cloud save: upload, read back, older save refused, bad save refused', async () => {
+  const put = async (body) => {
+    const r = await fetch(base + '/game/save', { method: 'PUT', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify(body) });
+    return { status: r.status, body: await r.json() };
+  };
+  const get = async () => (await fetch(base + '/game/save', { headers: { authorization: 'Bearer ' + token } })).json();
+  assert.deepEqual(await get(), { save: null, savedAt: 0 });
+  const now = Math.floor(Date.now() / 1000);
+  assert.equal((await put({ save: { coins: 40, monsters: { 'Blue Monster': 2 } }, savedAt: now - 5 })).status, 200);
+  const g = await get();
+  assert.equal(g.save.coins, 40); assert.equal(g.save.monsters['Blue Monster'], 2); assert.equal(g.savedAt, now - 5);
+  const stale = await put({ save: { coins: 1 }, savedAt: now - 60 });
+  assert.equal(stale.status, 409); assert.equal(stale.body.savedAt, now - 5);
+  assert.equal((await put({ save: { coins: -5 }, savedAt: now })).status, 400);
+  assert.equal((await get()).save.coins, 40, 'refused saves change nothing');
+  const noAuth = await fetch(base + '/game/save');
+  assert.equal(noAuth.status, 401);
+});

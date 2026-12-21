@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.7"
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:integration
+
+  marketplace:
+    name: Marketplace build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: markerplace
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: markerplace/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  game:
+    name: Game tests and web export
+    runs-on: ubuntu-latest
+    steps:
+      # LFS files (images, audio, fonts) are needed to import and export the game.
+      # Each run downloads them, which counts toward the repository's LFS bandwidth.
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-templates
+
+      - name: Download Godot and export templates
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          curl -fsSL -o /tmp/godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          curl -fsSL -o /tmp/templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q /tmp/templates.tpz -d /tmp/templates
+          mv /tmp/templates/templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/
+
+      - name: Import project
+        run: ~/godot/godot --headless --path game --import
+
+      - name: Check scripts load (fails on parse errors)
+        run: |
+          ~/godot/godot --headless --path game --quit-after 120 2>&1 | tee /tmp/run.log
+          ! grep -E "SCRIPT ERROR|Parse Error|Failed to load script" /tmp/run.log
+
+      - name: Run game tests
+        run: ~/godot/godot --headless --path game res://tests/run_tests.tscn
+
+      - name: Export web build
+        run: |
+          mkdir -p release/itch-web
+          ~/godot/godot --headless --path game --export-release "Monster Cocktails" ../release/itch-web/index.html
+          ls -la release/itch-web
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: release/itch-web
+          retention-days: 14

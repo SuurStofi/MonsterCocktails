@@ -72,6 +72,15 @@ const userSchema = new mongoose.Schema({
     type: Number,
     default: 0,
   },
+  // Cloud backup of the game's local save (see utils/save.js). Never used for minting.
+  cloudSave: {
+    type: mongoose.Schema.Types.Mixed,
+    default: null,
+  },
+  cloudSaveAt: {
+    type: Number,
+    default: 0,
+  },
 });
 
 export const newNonce = () => crypto.randomBytes(16).toString('hex');
