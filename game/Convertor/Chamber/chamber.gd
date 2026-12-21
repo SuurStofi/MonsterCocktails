@@ -37,6 +37,7 @@ var capacity_label: Label
 var timer_label: Label
 
 func _ready():
+	processing_time *= GlobalInventory.chamber_time_multiplier()
 	original_modulate = sprite.modulate
 	original_sprite_scale = sprite.scale
 	

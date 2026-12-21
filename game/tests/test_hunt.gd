@@ -29,6 +29,7 @@ func _single_target() -> CharacterBody2D:
 				target = c
 			else:
 				c.free()
+	target.set_meta("dodge_chance", 0.0)  # each monster keeps its own copy (zone x trait)
 	target.set_physics_process(false)
 	return target
 
@@ -79,3 +80,24 @@ func test_escapes_lose() -> void:
 	check(counter.round_over, "round over")
 	check(counter.lost_panel.visible, "lost panel shown")
 	check(counter.lost_panel.get_node_or_null("Buttons") != null, "try again / back buttons exist")
+
+func test_zone_and_traits_change_monsters() -> void:
+	var monsters := _monsters()
+	var orange: CharacterBody2D = null
+	for c in monsters.get_children():
+		if c is CharacterBody2D and GlobalInventory.monster_type_from_node_name(c.name) == "Orange Monster":
+			orange = c
+	check(orange != null, "level has an Orange monster")
+	var zone: Dictionary = HuntRules.zone(Globals.hunt_zone)
+	var expected: float = monsters.monster_speed * zone.speed * HuntRules.monster_trait("Orange Monster").speed
+	check_eq(orange.get_meta("run_speed"), expected, "orange run speed = base x zone x trait")
+
+func test_win_pays_zone_bonus() -> void:
+	Globals.hunt_zone = "bones"
+	var counter = level.get_node("MonsterCounterSystem")
+	var before := GlobalInventory.coins
+	for i in counter.total_monsters:
+		counter._on_monster_caught("Blue Monster", i + 1)
+	check(GlobalInventory.coins >= before + HuntRules.zone("bones").win_bonus, "zone bonus paid")
+	check_eq(GlobalInventory.total_wins, 1, "win counted")
+	Globals.hunt_zone = "canyon"

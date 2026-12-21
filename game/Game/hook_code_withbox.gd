@@ -12,6 +12,9 @@ var state: HookState = HookState.SHOOTING
 # Physics settings
 const SHOOT_SPEED: float = 800.0
 const RETRACT_SPEED: float = 600.0
+# Set in _ready from shop upgrades (GlobalInventory)
+var shoot_speed: float = SHOOT_SPEED
+var retract_speed: float = RETRACT_SPEED
 # How far the hook flies before it comes back (was 400)
 @export var max_distance: float = 550.0
 # The hook cannot grab anything during the first part of its flight, so running up to a
@@ -31,6 +34,9 @@ var is_capturing: bool = false
 var sprite: Sprite2D
 
 func _ready() -> void:
+	max_distance *= GlobalInventory.hook_range_multiplier()
+	shoot_speed = SHOOT_SPEED * GlobalInventory.hook_speed_multiplier()
+	retract_speed = RETRACT_SPEED * GlobalInventory.hook_speed_multiplier()
 	# Disable gravity
 	gravity_scale = 0.0
 	lock_rotation = true
@@ -102,7 +108,7 @@ func _physics_process(delta: float) -> void:
 			# Force straight trajectory
 			if has_meta("shoot_direction"):
 				var dir = get_meta("shoot_direction")
-				linear_velocity = Vector2(SHOOT_SPEED * dir, 0)
+				linear_velocity = Vector2(shoot_speed * dir, 0)
 			
 			if distance > max_distance:
 				print("🪝 Hook: Max distance reached, retracting")
@@ -128,7 +134,7 @@ func _physics_process(delta: float) -> void:
 		
 		HookState.RETRACTING:
 			var direction = (player.global_position - global_position).normalized()
-			linear_velocity = direction * RETRACT_SPEED
+			linear_velocity = direction * retract_speed
 			
 			if distance < 50.0:
 				_return_to_player()
@@ -152,7 +158,7 @@ func _update_armed() -> void:
 func _integrate_forces(physics_state: PhysicsDirectBodyState2D) -> void:
 	if state == HookState.SHOOTING and has_meta("shoot_direction"):
 		var dir = get_meta("shoot_direction")
-		physics_state.linear_velocity = Vector2(SHOOT_SPEED * dir, 0)
+		physics_state.linear_velocity = Vector2(shoot_speed * dir, 0)
 		physics_state.angular_velocity = 0.0
 
 func _on_body_entered(body: Node) -> void:
@@ -319,7 +325,7 @@ func _return_to_player() -> void:
 func set_direction(dir: float) -> void:
 	start_position = global_position
 	has_start_position = true
-	linear_velocity = Vector2(SHOOT_SPEED * dir, 0)
+	linear_velocity = Vector2(shoot_speed * dir, 0)
 	set_meta("shoot_direction", dir)
 	
 	if sprite:

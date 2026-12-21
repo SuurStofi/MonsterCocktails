@@ -478,6 +478,14 @@ func mark_hint_seen(id: String) -> void:
 # saved_at is the unix time of the last real change; cloud sync uses it to pick the newer save.
 # cloud_wallet is the wallet this device's save was last synced with ("" = never synced).
 var saved_at: float = 0.0
+
+# Progress beyond the bag: shop upgrades, hunt wins and the daily streak
+const UPGRADE_KEYS := ["hook_range", "hook_speed", "chamber_speed"]
+var upgrades: Dictionary = {"hook_range": 0, "hook_speed": 0, "chamber_speed": 0}
+var total_wins: int = 0
+var streak: int = 0
+var last_win_day: String = ""
+signal upgrades_changed
 var cloud_wallet: String = ""
 var _applying_save: bool = false
 
@@ -489,7 +497,11 @@ func to_save_dict() -> Dictionary:
 		"cocktails": cocktails.duplicate(),
 		"coins": coins,
 		"solana": solana,
-		"seen_hints": seen_hints.duplicate()
+		"seen_hints": seen_hints.duplicate(),
+		"upgrades": upgrades.duplicate(),
+		"total_wins": total_wins,
+		"streak": streak,
+		"last_win_day": last_win_day
 	}
 
 func save_to_file(touch: bool = true):
@@ -545,8 +557,17 @@ func apply_save_dict(save_data: Dictionary) -> void:
 	if typeof(saved_hints) == TYPE_DICTIONARY:
 		for key in saved_hints.keys():
 			seen_hints[str(key)] = bool(saved_hints[key])
+	var saved_upgrades = save_data.get("upgrades", {})
+	for key in UPGRADE_KEYS:
+		upgrades[key] = 0
+		if typeof(saved_upgrades) == TYPE_DICTIONARY:
+			upgrades[key] = clampi(int(saved_upgrades.get(key, 0)), 0, 3)
+	total_wins = max(0, int(save_data.get("total_wins", 0)))
+	streak = max(0, int(save_data.get("streak", 0)))
+	last_win_day = str(save_data.get("last_win_day", ""))
 	coins_changed.emit(coins)
 	solana_changed.emit(solana)
+	upgrades_changed.emit()
 	_applying_save = false
 
 # --- Cloud save ("Autosave" in the early concept diagram) ----------------
@@ -635,9 +656,67 @@ func clear_inventory():
 	coins = 0
 	solana = 0.0
 	seen_hints = {}
+	upgrades = {"hook_range": 0, "hook_speed": 0, "chamber_speed": 0}
+	total_wins = 0
+	streak = 0
+	last_win_day = ""
 	coins_changed.emit(coins)
 	solana_changed.emit(solana)
+	upgrades_changed.emit()
 	print("🗑️ Inventory cleared")
+
+# --- Shop upgrades -------------------------------------------------------
+# Each upgrade has 3 levels. Prices and effects live here so the shop and the game agree.
+const UPGRADES := {
+	"hook_range": {"name": "Longer rope", "about": "Hook flies 15% further per level", "prices": [40, 90, 180]},
+	"hook_speed": {"name": "Faster hook", "about": "Hook flies and comes back 15% faster per level", "prices": [30, 70, 150]},
+	"chamber_speed": {"name": "Turbo converter", "about": "Cocktails finish 20% faster per level", "prices": [35, 80, 160]},
+}
+const MAX_UPGRADE_LEVEL := 3
+
+func upgrade_level(key: String) -> int:
+	return int(upgrades.get(key, 0))
+
+## Price of the next level, or -1 when maxed.
+func upgrade_price(key: String) -> int:
+	var level := upgrade_level(key)
+	if level >= MAX_UPGRADE_LEVEL:
+		return -1
+	return UPGRADES[key].prices[level]
+
+func buy_upgrade(key: String) -> bool:
+	var price := upgrade_price(key)
+	if price < 0 or coins < price:
+		return false
+	if not remove_coins(price):
+		return false
+	upgrades[key] = upgrade_level(key) + 1
+	upgrades_changed.emit()
+	return true
+
+## Multipliers used by the hook and the converter.
+func hook_range_multiplier() -> float:
+	return 1.0 + 0.15 * upgrade_level("hook_range")
+
+func hook_speed_multiplier() -> float:
+	return 1.0 + 0.15 * upgrade_level("hook_speed")
+
+func chamber_time_multiplier() -> float:
+	return 1.0 - 0.2 * upgrade_level("chamber_speed")
+
+# --- Hunt wins and the daily streak --------------------------------------
+## Call when a hunt is won. Pays the zone bonus and, for the first win of the day, the streak
+## bonus. Returns {"zone_bonus", "streak_bonus", "streak"} for the win panel.
+func record_win(zone_id: String) -> Dictionary:
+	var today := Time.get_date_string_from_system(true)
+	var yesterday := Time.get_date_string_from_unix_time(int(Time.get_unix_time_from_system()) - 86400)
+	var s := HuntRules.streak_after_win(last_win_day, streak, today, yesterday)
+	streak = s.streak
+	last_win_day = s.last_day
+	total_wins += 1
+	var zone_bonus: int = HuntRules.zone(zone_id).win_bonus
+	add_coins(zone_bonus + int(s.bonus))
+	return {"zone_bonus": zone_bonus, "streak_bonus": int(s.bonus), "streak": streak}
 
 # ============================================================================
 # DEBUG/UTILITY METHODS
