@@ -77,7 +77,7 @@ Priorities:
 ## 5. Saving and data (P1)
 
 - [ ] **Version the save format.** The save file has `"version": 1`; add migration code the first time its structure changes.
-- [ ] **Settings menu:** music and sound volume, and a "reset progress" button that calls `GlobalInventory.clear_inventory()`.
+- [x] **Settings menu:** music and sound volume, and a "reset progress" button (`UI/settings_menu.gd`). Still open: language, and a "replay tutorial" button.
 - [ ] **Web saves live in the browser's IndexedDB** and are lost if the player clears site data. Mention this to players, or sync saves to the server for logged-in players.
 
 ## 6. Code quality (P2)

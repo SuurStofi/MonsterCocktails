@@ -122,7 +122,7 @@ func update_timer_display():
 				var panel = timer_ui.get_child(0)
 				var vbox = panel.get_child(0)
 				var title = vbox.get_child(0)
-				title.text = "Monsters found!"
+				title.text = "Monsters found! Tap the drone"
 				title.add_theme_color_override("font_color", Color(0.3, 1.0, 0.5))
 
 func start_search():

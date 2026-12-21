@@ -29,6 +29,7 @@ func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS  # also plays while the game is paused
 	for i in VOICES:
 		var player := AudioStreamPlayer.new()
+		player.bus = "SFX"  # bus made by the Settings autoload; falls back to Master
 		add_child(player)
 		_players.append(player)
 

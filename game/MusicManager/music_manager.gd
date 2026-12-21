@@ -55,7 +55,7 @@ func _ready():
 	add_child(player)
 	player.name = "Player"
 	player.autoplay = false
-	player.bus = "Master"
+	player.bus = "Music"  # bus made by the Settings autoload; falls back to Master
 	
 	if enable_debug_logs:
 		print("AudioStreamPlayer created")

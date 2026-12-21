@@ -5,6 +5,8 @@
 class_name HintOverlay
 extends CanvasLayer
 
+const SIGN_TEXTURE := preload("res://UI/art/tutorial_sign.png")
+
 signal closed
 
 var pages: PackedStringArray = []
@@ -23,11 +25,22 @@ static func show_once(owner_node: Node, id: String, hint_pages: PackedStringArra
 	var overlay := HintOverlay.new()
 	overlay.hint_id = id
 	overlay.pages = hint_pages
-	owner_node.get_tree().root.add_child.call_deferred(overlay)
+	overlay._add_when_ready(owner_node.get_tree())
 	return overlay
 
+# Wait until the scene fade-in has finished, so the hint is not shown (and the game not
+# paused) under the black transition layer.
+func _add_when_ready(tree: SceneTree) -> void:
+	await tree.process_frame
+	var transition = tree.root.get_node_or_null("SceneTransition")
+	var waited := 0.0
+	while transition and transition.is_transitioning and waited < 5.0:
+		await tree.process_frame
+		waited += tree.root.get_process_delta_time()
+	tree.root.add_child(self)
+
 func _ready():
-	layer = 50
+	layer = 90  # above game UI (the hunt UI is 65), below the scene fade (100)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	was_paused = get_tree().paused
 	get_tree().paused = true
@@ -42,10 +55,25 @@ func _ready():
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
+	# Wooden "Tutorial" sign from the early concept art, sitting on top of the panel
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", -40)
+	center.add_child(column)
+	var sign := TextureRect.new()
+	sign.texture = SIGN_TEXTURE
+	sign.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sign.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	sign.custom_minimum_size = Vector2(460, 361)
+	sign.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	sign.pivot_offset = Vector2(230, 361)
+	sign.rotation = -0.04
+	column.add_child(sign)
+
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(900, 0)
 	panel.add_theme_stylebox_override("panel", UiStyle.panel_box())
-	center.add_child(panel)
+	column.add_child(panel)
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 28)
