@@ -3,11 +3,10 @@
 Thank you for your interest in contributing to Monster Cocktails! This document explains how to set up the project, coding conventions, branching strategy, and how to propose changes.
 
 Getting started
-1. Install Godot 4.5 (GL Compatibility renderer)
+1. Install Godot 4.7 (GL Compatibility renderer)
 2. Clone this repository
 3. Open one of the projects:
-   - Monster-Cocktails-Main/Monster-Cocktails-Main/project.godot (primary)
-   - Monster-Cocktails-Menu/cryptocatchers-.../project.godot (snapshot)
+   - game/project.godot (primary)
 4. Press F5 to run
 
 Branching and commits
@@ -49,7 +48,7 @@ Submitting changes
 4. Request review from a maintainer
 
 Release checklist
-- Project runs on Godot 4.5 desktop and web
+- Project runs on Godot 4.7 desktop and web
 - Wallet connect/auth flow verified (web)
 - Input Map covers keyboard + gamepad basics
 - Music transitions work across scenes

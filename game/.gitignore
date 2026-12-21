@@ -1,0 +1,19 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Export output (builds live outside the project, in ../release)
+/export/
+/builds/
+*.tmp
+
+# macOS metadata (the project drive is FAT32, so macOS creates ._* files everywhere)
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# Editors
+.vscode/
+.idea/
+*.swp

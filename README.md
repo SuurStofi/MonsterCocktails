@@ -1,86 +1,49 @@
-# Monster Cocktails — Monorepo README (Godot 4.5 + React/Vite)
+# Monster Cocktails: monorepo (Godot 4.7 + React/Vite + Node)
 
-Our game website: https://app.monster-cocktail.com/ 
+- Game: https://app.monster-cocktail.com/
+- Marketplace: https://marketplace.monster-cocktail.com/
+- Website: https://monster-cocktail.com/
 
-Our Marketplace page: https://marketplace.monster-cocktail.com/ 
+## What is in this repository
 
-Our main website page: https://monster-cocktail.com/
+| Folder | What | Stack |
+|---|---|---|
+| `game/` | The game | Godot 4.7, GDScript, GL Compatibility, web export with Phantom wallet |
+| `backend/` | API: wallet login, token mint/burn, marketplace | Node.js, Express, MongoDB, Solana (SPL tokens) |
+| `markerplace/` | Marketplace web app | React, Vite, Tailwind, Solana Wallet Adapter |
+| `landing/` | Landing page | Static HTML |
+| `docs/` | Architecture and system notes | Markdown, Mermaid |
 
+`game/CHANGELOG.md` lists recent game changes. `game/PRODUCTION_CHECKLIST.md` lists what is left before release.
 
-This repository is a monorepo that contains all Monster Cocktails projects:
+## Game (`game/`)
 
-1) Game (Godot 4.5, main development)
-   - Path: Monster-Cocktails-Main/Monster-Cocktails-Main
-   - Status: Primary, actively developed project
+1. Install **Godot 4.7** (the project uses the GL Compatibility renderer).
+2. Open `game/project.godot` and press F5.
 
-2) Menu Snapshot (Godot 4.5, historical snapshot: CryptoCatchers)
-   - Path: Monster-Cocktails-Menu/cryptocatchers-YYYY-MM-DD-...
-   - Status: Timestamped snapshot with similar structure/content. Use Main for development.
+Git LFS is required: audio, images and fonts are stored with LFS (`game/.gitattributes`). Run `git lfs install` once before cloning.
 
-3) Marketplace Web App (React + Vite + Tailwind, Solana wallet integration)
-   - Path: markerplace/markerplace
-   - Status: Web marketplace / companion app
-   - Key deps: @solana/web3.js, Wallet Adapter (React UI), axios, lucide-react, TailwindCSS
+Scene flow: menu → café (selling spot) → drone search → hunt → converter → café.
 
-Contents
-- Monorepo map (all projects)
-- Quick start — per project
-- Godot game overview: scenes, autoloads, systems
-- Networking (GodotTogether addon)
-- Inputs and assets
-- Build/run/export
-- Contributing & coding style
-- Glossary and deep dives
+Main scenes:
+- Main menu: `res://Menu-Dependencies/menu.tscn`
+- Café / selling spot: `res://selling-spot/selling-spot.tscn`
+- Drone search: `res://SearchGame/search_game.tscn`
+- Hunt: `res://Game/Gameplay.tscn`
+- Converter: `res://Convertor/Convert.tscn`
+- Loading screen: `res://Loading-Dependencies/loading.tscn`
 
-Monorepo map
-- Monster-Cocktails-Main/Monster-Cocktails-Main
-  - Convertor/
-  - Currency/
-  - Game/
-  - Loading-Dependencies/
-  - Menu-Dependencies/
-  - MusicManager/
-  - SearchGame/
-  - addons/GodotTogether/
-  - dependencies/
-  - images/
-  - selling-spot/
-- Monster-Cocktails-Menu/cryptocatchers-YYYY-MM-DD-...
-  - Similar structure to Main (Convertor, Game, SearchGame, addons, etc.)
-- markerplace/markerplace
-  - src/
-  - src/img/
-  - package.json, vite config, Tailwind config
-- docs/
-  - Systems/ (Inventory, Currency, Converter, Music, SearchGame)
-  - diagr/ (mermaid and other diagrams)
+Autoloads (`game/project.godot`):
+- `Globals` (`res://globals.gd`): shared state, next scene for the loading screen
+- `SceneTransition`, `SceneInOut`: scene change effects
+- `CurrencyDisplay`: coins / SOL HUD
+- `WalletManager`: Phantom connect and message signing (JavaScript bridge, web only)
+- `ApiManager`: REST calls to the backend
+- `UserManager`: logged-in user data
+- `MusicManager`: music per scene
+- `GlobalInventory` (`res://global_inventory.gd`): monsters, cocktails, coins; saves to `user://inventory_save.json`
 
-Quick start — Game (Godot)
-1) Install Godot 4.5 (GL Compatibility renderer recommended/configured).
-2) Open project.godot from one of the Godot projects:
-   - Main: Monster-Cocktails-Main/Monster-Cocktails-Main/project.godot
-   - Snapshot: Monster-Cocktails-Menu/cryptocatchers-.../project.godot
-3) Press F5 to run.
-
-Main Godot entry scenes
-- Main menu: res://Menu-Dependencies/menu.tscn
-- Gameplay: res://Game/Gameplay.tscn
-- Search mode: res://SearchGame/search_game.tscn
-- Converter: res://Convertor/Convert.tscn
-- Selling spot: res://selling-spot/selling-spot.tscn
-- Loading: res://Loading-Dependencies/loading.tscn
-
-Autoloaded singletons (Main project)
-From Monster-Cocktails-Main/Monster-Cocktails-Main/project.godot:
-- Globals → res://globals.gd
-- SceneTransition → res://SceneTransition.gd
-- SceneInOut → res://SceneInOut.gd
-- CurrencyDisplay → res://Currency/currency_display.tscn
-- WalletManager → res://wallet_manager.gd
-- ApiManager → res://api_manager.gd
-- UserManager → res://user_manager.gd
-- MusicManager → res://MusicManager/music_manager.gd
-- GlobalInventory → res://Game/fixed/global_inventory_fixed.gd
+Export: Project → Export. Presets: **Web** (writes to `../release/itch-web/index.html`, outside the repo) and **Windows Desktop**.
 
 High-level architecture (Godot client)
 ```mermaid
@@ -95,10 +58,6 @@ flowchart TD
         WalletManager --> |REST| ApiManager
         ApiManager --> |User data| UserManager
         UserManager --> Scenes
-        subgraph Addon [GodotTogether Addon]
-            GDTClient
-        end
-        Scenes <--> GDTClient
     end
 
     ApiManager --> |HTTPS| Backend[(Monster Cocktails API)]
@@ -125,59 +84,34 @@ sequenceDiagram
     Game->>HUD: show() and update on coins_changed
 ```
 
-Marketplace Web App (markerplace/markerplace)
-- Stack: React 18 + Vite 7 + TailwindCSS, Solana Wallet Adapter, @solana/web3.js
-- Scripts (package.json):
-  - dev: vite
-  - build: vite build
-  - preview: vite preview
-- Run locally:
-  - cd markerplace/markerplace
-  - npm install
-  - npm run dev
-- Build:
-  - npm run build
-  - npm run preview
+## Backend (`backend/`)
 
-Networking (GodotTogether)
-- The Godot projects include the addon at: addons/GodotTogether
-- Provides lobby/chat/avatars and network helpers. See addon README files:
-  - Monster-Cocktails-Main/.../addons/GodotTogether/README.md
-  - Monster-Cocktails-Menu/.../addons/GodotTogether/README.md
-- Docs: ./Networking.md
+```bash
+cd backend
+cp .envExample .env   # fill in MongoDB, JWT secret, Solana RPC, authority key, mint addresses
+npm install
+npm run dev
+```
 
-Inputs & controls
-- See ./Inputs.md for keymaps and controller mappings.
+Or with Docker from the repository root: `docker compose up --build` (port 3001).
 
-Assets & folders
-- See ./Assets.md for art, audio, and dependency folders.
-- Shared art and animations live under dependencies/ and images/.
+Never commit `.env` or keypair files. The root `.gitignore` ignores `*.json` for this reason (except `package.json`, `package-lock.json`, `tsconfig.json` and the Godot project's files).
 
-Build / Export
-- Godot: use Project → Export. Profiles may be included in the project; adjust renderer to GL Compatibility if needed for older GPUs.
-- Web app: Vite build outputs to dist/ (configure deploy target as needed).
+## Marketplace (`markerplace/`)
 
-Contributing & style
-- Follow Godot GDScript style and existing folder conventions.
-- For web app, follow standard React + Tailwind component organization.
-- See ./Contributing.md for coding style and review process.
+```bash
+cd markerplace
+npm install
+npm run dev      # or: npm run build && npm run preview
+```
 
-Deep dives and references
-- Architecture: ./Architecture.md
-- Scenes: ./Scenes.md
-- Scripts & APIs: ./Scripts.md
-- Systems
-  - Inventory: ./Systems/Inventory.md
-  - Currency HUD: ./Systems/Currency.md
-  - Converter: ./Systems/Converter.md
-  - Music: ./Systems/Music.md
-  - Search Game (Drones): ./Systems/SearchGame.md
-- Networking: ./Networking.md
-- Inputs: ./Inputs.md
-- Assets: ./Assets.md
-- Glossary: ./Glossary.md
+## Docs
 
-Notes
-- CurrencyDisplay overlays on top of all scenes but hides on loading and menu.
-- MusicManager tracks the active scene and switches tracks accordingly.
-- Prefer the Main Godot project for ongoing development; snapshot is for reference.
+- Architecture: `docs/Architecture.md`
+- Scenes: `docs/Scenes.md`
+- Scripts and APIs: `docs/Scripts.md`
+- Systems: `docs/Systems/` (Inventory, Currency, Converter, Music, SearchGame)
+- Inputs: `docs/Inputs.md`
+- Assets: `docs/Assets.md`
+- Contributing: `docs/Contributing.md`
+- Glossary: `docs/Glossary.md`

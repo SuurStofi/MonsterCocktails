@@ -1,10 +1,9 @@
 # Architecture Overview
 
-This document explains the overall architecture for the Monster Cocktails projects (Godot 4.5). All diagrams are in English and rendered with Mermaid.
+This document explains the overall architecture for the Monster Cocktails projects (Godot 4.7). All diagrams are in English and rendered with Mermaid.
 
 Project composition
-- Monster-Cocktails-Main/Monster-Cocktails-Main — active development project
-- Monster-Cocktails-Menu/cryptocatchers-... — snapshot variant with similar structure
+- game — active development project
 
 Top-level modules
 - Scenes: gameplay, menu, search, converter, selling spot, loading
@@ -13,7 +12,7 @@ Top-level modules
 - Assets: dependencies (backgrounds, monsters, character anims, UI controls)
 
 Autoloads (Main)
-Defined in Monster-Cocktails-Main/Monster-Cocktails-Main/project.godot:
+Defined in game/project.godot:
 - Globals (globals.gd)
 - SceneTransition (SceneTransition.gd)
 - SceneInOut (SceneInOut.gd)
@@ -22,7 +21,7 @@ Defined in Monster-Cocktails-Main/Monster-Cocktails-Main/project.godot:
 - ApiManager (api_manager.gd)
 - UserManager (user_manager.gd)
 - MusicManager (MusicManager/music_manager.gd)
-- GlobalInventory (Game/fixed/global_inventory_fixed.gd)
+- GlobalInventory (global_inventory.gd)
 
 High‑level component diagram
 ```mermaid

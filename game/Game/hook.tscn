@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3 uid="uid://4g7d0lkbukje"]
+
+[ext_resource type="Script" uid="uid://cc0n2no6ohii3" path="res://Game/hook_code_withbox.gd" id="1_bh01i"]
+[ext_resource type="Texture2D" uid="uid://n55bwg1023t1" path="res://dependencies/hook_main_part.png" id="2_xfyhh"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_n13h4"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_n13h4"]
+radius = 30.184616
+
+[node name="Hook" type="RigidBody2D"]
+collision_layer = 2
+collision_mask = 12
+physics_material_override = SubResource("PhysicsMaterial_n13h4")
+script = ExtResource("1_bh01i")
+box_fall_duration = 0.3
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("2_xfyhh")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+scale = Vector2(0.3, 0.3)
+shape = SubResource("CircleShape2D_n13h4")

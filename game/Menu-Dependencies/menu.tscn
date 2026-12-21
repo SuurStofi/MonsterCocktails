@@ -1,0 +1,63 @@
+[gd_scene load_steps=8 format=3 uid="uid://c6ho827heqn5o"]
+
+[ext_resource type="Script" uid="uid://cxwdvwaowi1ig" path="res://Menu-Dependencies/start.gd" id="1_ab15d"]
+[ext_resource type="Texture2D" uid="uid://b86xv4e5j3m0w" path="res://images/image10.png" id="1_g4dx1"]
+[ext_resource type="Texture2D" uid="uid://bp8xqbqhg8ejx" path="res://images/Start.png" id="1_hnt3j"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4"]
+
+[node name="Menu" type="Node2D"]
+scale = Vector2(1.7408696, 1.6472604)
+
+[node name="TextureRect" type="TextureRect" parent="."]
+offset_right = 1107.4924
+offset_bottom = 660.4906
+texture = ExtResource("1_g4dx1")
+
+[node name="Start" type="Button" parent="."]
+custom_minimum_size = Vector2(1.01, 1)
+offset_left = 376.82315
+offset_top = 514.7941
+offset_right = 763.5651
+offset_bottom = 722.1314
+scale = Vector2(0.808, 0.65)
+theme_override_constants/icon_max_width = -956
+theme_override_styles/normal = SubResource("StyleBoxEmpty_1")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_2")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_3")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_4")
+action_mode = 0
+icon = ExtResource("1_hnt3j")
+flat = true
+expand_icon = true
+script = ExtResource("1_ab15d")
+
+[node name="Settings" type="Button" parent="."]
+visible = false
+clip_contents = true
+custom_minimum_size = Vector2(10, 10)
+offset_left = 23.0
+offset_top = 568.0
+offset_right = 62.782887
+offset_bottom = 599.0
+scale = Vector2(1.7344142, 2.065861)
+text = "0"
+
+[node name="User" type="Button" parent="."]
+visible = false
+clip_contents = true
+custom_minimum_size = Vector2(10, 10)
+offset_left = 104.0
+offset_top = 568.0
+offset_right = 143.78287
+offset_bottom = 599.0
+scale = Vector2(1.7344142, 2.065861)
+text = "U"
+
+[connection signal="pressed" from="Start" to="Start" method="_on_pressed"]

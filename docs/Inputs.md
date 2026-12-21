@@ -2,7 +2,7 @@
 
 This project defines a small set of input actions in `project.godot` (Main project). Below are the actions and their default bindings.
 
-Actions (Monster-Cocktails-Main)
+Actions (game/)
 - move_left
   - Keyboard: A, Left Arrow
   - Gamepad: D-Pad Left, Left Stick (X axis < 0)

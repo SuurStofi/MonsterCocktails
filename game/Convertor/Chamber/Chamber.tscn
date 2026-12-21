@@ -1,0 +1,22 @@
+[gd_scene load_steps=3 format=3 uid="uid://csuu1og8lldai"]
+
+[ext_resource type="Texture2D" uid="uid://r8fm6r2o4wm2" path="res://images/Piston.png" id="1_tvow6"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_baqpt"]
+size = Vector2(433.33606, 20)
+
+[node name="Chamber" type="Node2D"]
+
+[node name="ChamberSprite" type="Sprite2D" parent="."]
+position = Vector2(23.000002, -3)
+scale = Vector2(0.2413519, 0.24609588)
+texture = ExtResource("1_tvow6")
+
+[node name="DropArea" type="Area2D" parent="."]
+position = Vector2(-5, -1)
+scale = Vector2(0.2413519, 0.24609588)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DropArea"]
+position = Vector2(-20.716637, -28.444195)
+scale = Vector2(-2.0609365, 49.146233)
+shape = SubResource("RectangleShape2D_baqpt")

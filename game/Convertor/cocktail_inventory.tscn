@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://cad5buxbwfm51"]
+
+[ext_resource type="Script" uid="uid://b5dxy8ejkwfl7" path="res://cocktail_inventory.gd" id="1_hhg21"]
+
+[node name="CocktailInventory" type="VBoxContainer"]
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_hhg21")

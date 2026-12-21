@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3 uid="uid://dkl1cdf58t74s"]
+
+[ext_resource type="Script" uid="uid://46iijtfnplmt" path="res://cocktail_inventory_item.gd" id="1_m54w6"]
+[ext_resource type="Texture2D" uid="uid://5iwdmdtqkc6k" path="res://images/cocktail3.png" id="2_m54w6"]
+
+[node name="CocktailInventoryItem" type="HBoxContainer"]
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_m54w6")
+
+[node name="Sprite" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+texture = ExtResource("2_m54w6")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="CountLabel" type="Label" parent="."]
+layout_mode = 2
+text = "x0"
+vertical_alignment = 1

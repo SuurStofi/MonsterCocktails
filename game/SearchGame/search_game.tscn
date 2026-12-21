@@ -1,0 +1,66 @@
+[gd_scene load_steps=8 format=3 uid="uid://gj1fhr8i60at"]
+
+[ext_resource type="Script" uid="uid://b16xr6uprtiqr" path="res://SearchGame/drones.gd" id="1_60bhg"]
+[ext_resource type="Script" uid="uid://cj5touxqqtett" path="res://SearchGame/zone_1.gd" id="1_mfcgm"]
+[ext_resource type="Texture2D" uid="uid://nl41cekh1cgl" path="res://images/Drones/Drone1.png" id="2_i2n5j"]
+[ext_resource type="Texture2D" uid="uid://cj31hy3ngwyaq" path="res://images/Background.png" id="2_mfcgm"]
+[ext_resource type="Texture2D" uid="uid://bhc4kenl11bsl" path="res://images/Back.png" id="3_e38gp"]
+[ext_resource type="Script" uid="uid://bv2hbl147lrfv" path="res://SearchGame/Backtocafe.gd" id="3_jo4ak"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mfcgm"]
+size = Vector2(425.67438, 181.9841)
+
+[node name="SearchGame" type="Node2D"]
+
+[node name="Zone1" type="Area2D" parent="."]
+position = Vector2(-931, -473)
+scale = Vector2(1.606432, 1.609249)
+script = ExtResource("1_mfcgm")
+
+[node name="Zone" type="Sprite2D" parent="Zone1"]
+texture_filter = 1
+position = Vector2(579, 318)
+scale = Vector2(1.2175057, 0.9376775)
+texture = ExtResource("2_mfcgm")
+
+[node name="Button" type="Button" parent="."]
+offset_left = -968.99994
+offset_top = 373.00003
+offset_right = -959.24677
+offset_bottom = 382.78247
+scale = Vector2(38.34652, 16.269768)
+focus_mode = 0
+flat = true
+script = ExtResource("3_jo4ak")
+
+[node name="TextureRect" type="TextureRect" parent="Button"]
+layout_mode = 0
+offset_left = -2.008005
+offset_top = -12.600059
+offset_right = 509.992
+offset_bottom = 595.142
+scale = Vector2(0.02692251, 0.048789836)
+texture = ExtResource("3_e38gp")
+
+[node name="Drones" type="Node2D" parent="."]
+position = Vector2(-931, -473)
+scale = Vector2(1.606432, 1.6037815)
+script = ExtResource("1_60bhg")
+
+[node name="Drone1" type="Area2D" parent="Drones"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Drones/Drone1"]
+position = Vector2(577.5, 305.5)
+scale = Vector2(0.33593753, 0.368164)
+shape = SubResource("RectangleShape2D_mfcgm")
+
+[node name="Sprite2D" type="Sprite2D" parent="Drones/Drone1"]
+position = Vector2(579, 328)
+scale = Vector2(0.33593753, 0.368164)
+texture = ExtResource("2_i2n5j")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+scale = Vector2(-5.6814194, 1.8865093)
+zoom = Vector2(0.96, 0.96)
+
+[connection signal="pressed" from="Button" to="Button" method="_on_pressed"]
