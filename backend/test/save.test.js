@@ -19,6 +19,17 @@ test('sanitizeSave keeps known fields and drops the rest', () => {
   assert.equal(r.save.cocktails['Double Mix'], 2);
   assert.deepEqual(r.save.seen_hints, { hunt: true, converter: true });
   assert.equal(r.save.admin, undefined);
+  assert.deepEqual(r.save.upgrades, { hook_range: 0, hook_speed: 0, chamber_speed: 0 });
+});
+
+test('sanitizeSave keeps shop upgrades, wins and the streak', () => {
+  const r = sanitizeSave({ upgrades: { hook_range: 2, jetpack: 9 }, total_wins: 5, streak: 3, last_win_day: '2026-12-20' }, NOW, NOW);
+  assert.deepEqual(r.save.upgrades, { hook_range: 2, hook_speed: 0, chamber_speed: 0 });
+  assert.equal(r.save.total_wins, 5);
+  assert.equal(r.save.streak, 3);
+  assert.equal(r.save.last_win_day, '2026-12-20');
+  assert.ok(sanitizeSave({ upgrades: { hook_range: 4 } }, NOW, NOW).error, 'above max level');
+  assert.ok(sanitizeSave({ last_win_day: 'yesterday' }, NOW, NOW).error);
 });
 
 test('sanitizeSave refuses bad values', () => {

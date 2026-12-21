@@ -50,6 +50,7 @@ Priorities:
 ## 3. Gameplay and content (P1)
 
 - [x] **Close the point-blank loophole.** Done: the hook cannot grab during its first 180 px (`min_grab_distance`). Keyboard players can run up to a monster and shoot before it can hop. For example: the hook can't grab within the first ~120 px of its flight, or monsters dodge or jump over the player when you get very close.
+- [ ] **Replace Comic Sans** (`font/ComicSansMS.ttf`, used by every label). Microsoft's licence does not allow bundling it; Comic Neue (SIL OFL) looks close.
 - [ ] **Play-test the balance with real players**, on both touch and keyboard. Tune the Inspector settings on the Monsters node and the hook. Target: about 20–40 s to catch all 4, with some misses.
 - [ ] **More than one level.** There is one hunt with 4 fixed monsters. Plan for more levels or random spawns, so repeat runs feel different.
 - [ ] **A reason to keep playing.** Today coins only go up. Add something to spend them on, such as hook upgrades, a faster converter or cosmetics, or remove coins.

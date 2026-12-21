@@ -18,6 +18,19 @@ var random_target := Vector2.ZERO
 var random_timer := 0.0
 var random_change_time := 2.0
 
+# Beam animation (art from images/Drones/Scanning). The hat flies without it while searching
+# and shines the beam down once it has found monsters.
+const SCAN_FRAMES := [
+	preload("res://images/Drones/Scanning/frame1.png"),
+	preload("res://images/Drones/Scanning/frame2.png"),
+	preload("res://images/Drones/Scanning/frame3.png"),
+	preload("res://images/Drones/Scanning/frame4.png"),
+	preload("res://images/Drones/Scanning/frame5.png"),
+]
+const SCAN_FPS := 8.0
+var _idle_texture: Texture2D = null
+var _scan_time := 0.0
+
 # UI элементы
 var timer_ui: Control = null
 var timer_label: Label = null
@@ -140,10 +153,11 @@ func start_search():
 		title.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0))
 	
 	# Выбираем случайную зону для поиска
+	Globals.hunt_zone = HuntRules.unlocked_zones(GlobalInventory.total_wins).pick_random()
 	var zones = get_tree().get_nodes_in_group("zones")
 	if zones.size() > 0:
 		target_zone = zones.pick_random()
-		orbit_center = target_zone.position
+		orbit_center = target_zone.position + HuntRules.zone(Globals.hunt_zone).offset
 		target_zone.set_active(true)
 	else:
 		print("No monsters found!")
@@ -162,9 +176,10 @@ func _process(delta):
 			var screen_pos = (viewport_size / 2.0) + (offset_from_camera * camera.zoom)
 			
 			var panel = timer_ui.get_child(0)
-			panel.position = screen_pos + Vector2(-150, 60)  # Под дроном с большим отступом
+			panel.position = screen_pos + Vector2(-150, 150)  # below the drone and its scan beam
 	
 	update_timer_display()
+	_animate_scan(delta)
 	
 	if searching and target_zone:
 		search_timer += delta
@@ -192,6 +207,22 @@ func _process(delta):
 			can_click = true
 			# Останавливаемся на текущей позиции
 			_on_search_finished()
+
+func _animate_scan(delta: float) -> void:
+	var sprite := get_node_or_null("Drone1/Sprite2D") as Sprite2D
+	if sprite == null:
+		return
+	if _idle_texture == null:
+		_idle_texture = sprite.texture
+	if can_click:
+		# Found: the beam grows down once, then stays on
+		_scan_time += delta
+		var frame := mini(int(_scan_time * SCAN_FPS), SCAN_FRAMES.size() - 1)
+		sprite.texture = SCAN_FRAMES[frame]
+	else:
+		_scan_time = 0.0
+		if sprite.texture != _idle_texture:
+			sprite.texture = _idle_texture
 
 func _on_search_finished():
 	print("The search is over! Click on the sombrero to start the game!")
@@ -230,9 +261,9 @@ func show_game_menu():
 	var panel = PanelContainer.new()
 	panel.anchor_left = 0.5
 	panel.anchor_top = 0.5
-	panel.offset_left = -200
-	panel.offset_top = -150
-	panel.custom_minimum_size = Vector2(400, 300)
+	panel.offset_left = -330
+	panel.offset_top = -190
+	panel.custom_minimum_size = Vector2(660, 380)
 	panel.modulate = Color(1, 1, 1, 0)
 	
 	# Стиль для панели
@@ -256,7 +287,7 @@ func show_game_menu():
 	# Анимация появления панели
 	var tween2 = create_tween()
 	tween2.tween_property(panel, "modulate", Color(1, 1, 1, 1), 0.3)
-	tween2.parallel().tween_property(panel, "offset_top", -150, 0.3).from(-200)
+	tween2.parallel().tween_property(panel, "offset_top", -190, 0.3).from(-240)
 	
 	var vbox = VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 20)
@@ -270,17 +301,18 @@ func show_game_menu():
 	
 	# Иконка/Заголовок
 	var title = Label.new()
-	title.text = "Monsters detected!"
+	var zone_info: Dictionary = HuntRules.zone(Globals.hunt_zone)
+	title.text = "Monsters in %s!" % zone_info.name
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_font_size_override("font_size", 40)
 	title.add_theme_color_override("font_color", Color(0.3, 1.0, 0.5))
 	vbox.add_child(title)
 	
 	# Подзаголовок
 	var subtitle = Label.new()
-	subtitle.text = "Start the game in this zone?"
+	subtitle.text = "%s: %s\nWin bonus: %d coins" % [zone_info.difficulty, zone_info.about, zone_info.win_bonus]
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 16)
+	subtitle.add_theme_font_size_override("font_size", 26)
 	subtitle.add_theme_color_override("font_color", Color(0.7, 0.7, 0.8))
 	vbox.add_child(subtitle)
 	
@@ -292,7 +324,7 @@ func show_game_menu():
 	# Кнопка "Да"
 	var btn_yes = Button.new()
 	btn_yes.text = "Start!"
-	btn_yes.custom_minimum_size = Vector2(300, 50)
+	btn_yes.custom_minimum_size = Vector2(440, 76)
 	
 	var btn_style = StyleBoxFlat.new()
 	btn_style.bg_color = Color(0.2, 0.7, 0.3, 1.0)
@@ -306,7 +338,7 @@ func show_game_menu():
 	btn_hover.bg_color = Color(0.3, 0.8, 0.4, 1.0)
 	btn_yes.add_theme_stylebox_override("hover", btn_hover)
 	
-	btn_yes.add_theme_font_size_override("font_size", 20)
+	btn_yes.add_theme_font_size_override("font_size", 32)
 	btn_yes.add_theme_color_override("font_color", Color.WHITE)
 	btn_yes.pressed.connect(func(): start_game(menu))
 	vbox.add_child(btn_yes)
@@ -314,7 +346,7 @@ func show_game_menu():
 	# Кнопка "Нет"
 	var btn_no = Button.new()
 	btn_no.text = "Cancel"
-	btn_no.custom_minimum_size = Vector2(300, 50)
+	btn_no.custom_minimum_size = Vector2(440, 76)
 	
 	var btn_no_style = StyleBoxFlat.new()
 	btn_no_style.bg_color = Color(0.5, 0.2, 0.2, 1.0)
@@ -328,7 +360,7 @@ func show_game_menu():
 	btn_no_hover.bg_color = Color(0.7, 0.3, 0.3, 1.0)
 	btn_no.add_theme_stylebox_override("hover", btn_no_hover)
 	
-	btn_no.add_theme_font_size_override("font_size", 20)
+	btn_no.add_theme_font_size_override("font_size", 32)
 	btn_no.add_theme_color_override("font_color", Color.WHITE)
 	btn_no.pressed.connect(func(): cancel_game(menu))
 	vbox.add_child(btn_no)

@@ -49,6 +49,7 @@ func _ready():
 			print("✅ Found monster: ", child.name, " at X: ", child.global_position.x)
 	
 	print("📊 Total monsters found: ", monsters.size())
+	_apply_zone_and_traits()
 	
 	# Find the player
 	player = find_player()
@@ -60,6 +61,16 @@ func _ready():
 	
 	# Set up boundaries from exported sprites
 	_setup_boundaries()
+
+# Each monster gets its own speed, flee radius and dodge chance from the zone and its type.
+func _apply_zone_and_traits() -> void:
+	var z: Dictionary = HuntRules.zone(Globals.hunt_zone)
+	for monster in monsters:
+		var t: Dictionary = HuntRules.monster_trait(GlobalInventory.monster_type_from_node_name(monster.name))
+		monster.set_meta("run_speed", monster_speed * z.speed * t.speed)
+		monster.set_meta("flee_radius", flee_radius * z.flee * t.flee)
+		monster.set_meta("calm_radius", calm_radius * z.flee * t.flee)
+		monster.set_meta("dodge_chance", clampf(dodge_chance * z.dodge * t.dodge, 0.0, 0.9))
 
 func _setup_boundaries():
 	if left_boundary_sprite:
@@ -134,9 +145,9 @@ func _physics_process(delta):
 		# Spooked state: starts inside flee_radius, ends outside calm_radius
 		var dist := absf(direction_x)
 		var spooked: bool = monster.get_meta("spooked", false)
-		if dist < flee_radius:
+		if dist < monster.get_meta("flee_radius", flee_radius):
 			spooked = true
-		elif dist > calm_radius:
+		elif dist > monster.get_meta("calm_radius", calm_radius):
 			spooked = false
 		monster.set_meta("spooked", spooked)
 
@@ -147,7 +158,8 @@ func _physics_process(delta):
 			monster.velocity.x = 0.0
 		elif spooked:
 			# Run away horizontally
-			monster.velocity.x = monster_speed if direction_x > 0 else -monster_speed
+			var run_speed: float = monster.get_meta("run_speed", monster_speed)
+			monster.velocity.x = run_speed if direction_x > 0 else -run_speed
 		else:
 			# Player is far: wander back and forth around the current spot
 			var phase := float(monster.get_instance_id() % 628) / 100.0
@@ -162,7 +174,8 @@ func _physics_process(delta):
 
 # Maybe hop over the player's hook as it comes in. Each hook gets one roll per monster.
 func _try_dodge(monster: CharacterBody2D) -> void:
-	if dodge_chance <= 0.0 or not monster.is_on_floor():
+	var chance: float = monster.get_meta("dodge_chance", dodge_chance)
+	if chance <= 0.0 or not monster.is_on_floor():
 		return
 	var hook = player.get("current_hook")
 	if hook == null or not is_instance_valid(hook):
@@ -177,7 +190,7 @@ func _try_dodge(monster: CharacterBody2D) -> void:
 	if monster.get_meta("dodge_roll_hook", 0) == hook_id:
 		return
 	monster.set_meta("dodge_roll_hook", hook_id)
-	if randf() < dodge_chance:
+	if randf() < chance:
 		monster.velocity.y = -dodge_jump_speed
 		Sfx.play("dodge")
 

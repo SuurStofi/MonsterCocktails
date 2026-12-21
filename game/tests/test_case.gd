@@ -5,12 +5,15 @@ extends Node
 
 var failures: Array[String] = []
 var current_test := ""
+var checks_made := 0  # a test that crashes before its first check is reported as failed
 
 func check(condition: bool, message: String) -> void:
+	checks_made += 1
 	if not condition:
 		failures.append("%s: %s" % [current_test, message])
 
 func check_eq(actual, expected, message: String = "") -> void:
+	checks_made += 1
 	if actual != expected:
 		failures.append("%s: %s expected %s, got %s" % [current_test, message, str(expected), str(actual)])
 

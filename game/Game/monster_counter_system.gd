@@ -139,10 +139,27 @@ func _check_round_end():
 
 func _show_congrats_panel():
 	print("🎉 Round won: ", monsters_caught, "/", total_monsters)
+	var reward := GlobalInventory.record_win(Globals.hunt_zone)
 	if congrats_panel:
 		congrats_panel.visible = true
+		_show_reward(reward)
 	await get_tree().create_timer(congrats_delay).timeout
 	_return_to_scene()
+
+# Coins won on the congrats panel: zone bonus, plus the streak bonus for the first win of the day
+func _show_reward(reward: Dictionary) -> void:
+	var label := Label.new()
+	var zone_name: String = HuntRules.zone(Globals.hunt_zone).name
+	var lines := ["%s bonus: +%d coins" % [zone_name, reward.zone_bonus]]
+	if reward.streak_bonus > 0:
+		lines.append("Day %d streak: +%d coins" % [reward.streak, reward.streak_bonus])
+	label.text = "\n".join(lines)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UiStyle.style_label(label, 48)
+	label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+	label.custom_minimum_size = Vector2(1000, 0)
+	label.position = Vector2(congrats_panel.size.x / 2 - 500, congrats_panel.size.y * 0.58)
+	congrats_panel.add_child(label)
 
 func _show_lost_panel():
 	print("😢 Round lost: caught ", monsters_caught, " of ", total_monsters)

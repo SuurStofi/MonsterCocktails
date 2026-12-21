@@ -86,7 +86,11 @@ jobs:
           ! grep -E "SCRIPT ERROR|Parse Error|Failed to load script" /tmp/run.log
 
       - name: Run game tests
-        run: ~/godot/godot --headless --path game res://tests/run_tests.tscn
+        # Fails on a failed check, and also on any script error printed while the tests ran
+        run: |
+          ~/godot/godot --headless --path game res://tests/run_tests.tscn 2>&1 | tee test-output.txt
+          test ${PIPESTATUS[0]} -eq 0
+          if grep -q "SCRIPT ERROR" test-output.txt; then echo "Script errors during tests"; exit 1; fi
 
       - name: Export web build
         run: |
