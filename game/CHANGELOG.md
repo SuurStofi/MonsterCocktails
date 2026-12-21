@@ -11,7 +11,7 @@ The project version in `project.godot` is still `1.2`; bump it when this is rele
 ### Fixed
 - **Music was nearly silent.** Both tracks are mastered quiet and were played 15 dB lower on top of that. They now play at full level, and the Music slider in Settings turns them down.
 - **Music stopped on the loading screen and in the shop.** Scenes without their own track now keep the current one, and the same track carries on between scenes instead of restarting. Music also keeps playing while the game is paused.
-- **App icon.** The icon file pointed at a picture on someone's Windows PC, so Godot showed a blank icon. A new `icon.png` (the Monster Cocktails logo on a purple tile) is used for the project, the web/PWA icons and the Windows build.
+- **App icon.** The icon file pointed at a picture on someone's Windows PC, so Godot showed a blank icon. The original icon (the green ball from the logo, recovered from the 1.2 build) is back as `icon.png`, used for the project, the web/PWA icons and the Windows build.
 
 ## [1.3] - 2026-12-21
 
