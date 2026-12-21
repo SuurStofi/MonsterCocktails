@@ -276,12 +276,16 @@ func _slider_row(label_text: String, value: float, on_change: Callable) -> Contr
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color(0.1, 0.05, 0.15)
 	track.set_corner_radius_all(10)
+	track.set_border_width_all(3)
+	track.border_color = UiStyle.OUTLINE_COLOR
 	track.content_margin_top = 8
 	track.content_margin_bottom = 8
 	slider.add_theme_stylebox_override("slider", track)
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = UiStyle.PRIMARY
 	fill.set_corner_radius_all(10)
+	fill.set_border_width_all(3)
+	fill.border_color = UiStyle.OUTLINE_COLOR
 	fill.content_margin_top = 8
 	fill.content_margin_bottom = 8
 	slider.add_theme_stylebox_override("grabber_area", fill)

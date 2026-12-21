@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://coh7x3gpi5g1q"]
+[gd_scene load_steps=23 format=3 uid="uid://coh7x3gpi5g1q"]
 
 [ext_resource type="Texture2D" uid="uid://kss21v2v1um1" path="res://images/-├▒-+-+ 1.png" id="1_ahbva"]
 [ext_resource type="Script" uid="uid://vmfe4y0qxpik" path="res://selling-spot/start.gd" id="1_ukbem"]
@@ -11,7 +11,14 @@
 [ext_resource type="Texture2D" uid="uid://y6nwakx8ryql" path="res://Phantom_Icon_v2.png" id="8_ko3m1"]
 
 [ext_resource type="Theme" path="res://UI/game_theme.tres" id="20_theme"]
-[ext_resource type="PackedScene" path="res://selling-spot/order_board.tscn" id="21_board"]
+[ext_resource type="Script" path="res://selling-spot/customers/customer_spawner.gd" id="21_spawner"]
+[ext_resource type="Texture2D" path="res://dependencies/monsters/monster_1/monster_1.png" id="24_m1"]
+[ext_resource type="Texture2D" path="res://dependencies/monsters/monster_2/monster_2.png" id="25_m2"]
+[ext_resource type="Texture2D" path="res://dependencies/monsters/monster_3/monster_3.png" id="26_m3"]
+[ext_resource type="Texture2D" path="res://dependencies/monsters/monster_4/Orange-Monster.png" id="27_m4"]
+[ext_resource type="Texture2D" path="res://dependencies/Blue-Cocktail.png" id="28_c1"]
+[ext_resource type="Texture2D" path="res://dependencies/Orange-Cocktail.png" id="29_c2"]
+[ext_resource type="Texture2D" path="res://dependencies/Purple-Cocktail.png" id="30_c3"]
 [ext_resource type="Script" path="res://selling-spot/shop_button.gd" id="22_shopbtn"]
 [ext_resource type="Texture2D" path="res://dependencies/world/monetki/monetke.png" id="23_coins"]
 
@@ -143,14 +150,29 @@ offset_right = 682.4226
 offset_bottom = 472.3476
 color = Color(0.21568628, 0.20392157, 0.1764706, 1)
 
+[node name="CustomerLayer" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="CustomerSpawner" type="Node2D" parent="CustomerLayer"]
+script = ExtResource("21_spawner")
+monster_textures = Array[Texture2D]([ExtResource("24_m1"), ExtResource("25_m2"), ExtResource("26_m3"), ExtResource("27_m4")])
+cocktail_textures = {
+"Basic Juice": ExtResource("28_c1"),
+"Double Mix": ExtResource("29_c2"),
+"Triple Blast": ExtResource("30_c3")
+}
+
+[node name="Entry" type="Marker2D" parent="CustomerLayer/CustomerSpawner"]
+position = Vector2(2080, 870)
+
+[node name="Counter" type="Marker2D" parent="CustomerLayer/CustomerSpawner"]
+position = Vector2(950, 870)
+
+[node name="Exit" type="Marker2D" parent="CustomerLayer/CustomerSpawner"]
+position = Vector2(-200, 870)
+
 [node name="CafeUI" type="CanvasLayer" parent="."]
 layer = 20
-
-[node name="OrderBoard" parent="CafeUI" instance=ExtResource("21_board")]
-offset_left = 1430.0
-offset_top = 250.0
-offset_right = 1870.0
-offset_bottom = 600.0
 
 [node name="ShopButton" type="TextureButton" parent="CafeUI"]
 offset_left = 40.0

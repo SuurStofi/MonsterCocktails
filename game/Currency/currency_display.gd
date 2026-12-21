@@ -103,13 +103,8 @@ func _create_ui():
 	panel = PanelContainer.new()
 	panel.custom_minimum_size = Vector2(120, 50)
 	
-	# Make background transparent/semi-transparent
-	var style_box = StyleBoxFlat.new()
-	style_box.bg_color = Color(0, 0, 0, 0.3)  # Semi-transparent dark background
-	style_box.set_corner_radius_all(8)  # Rounded corners
-	style_box.set_border_width_all(2)
-	style_box.border_color = Color(1, 0.84, 0, 0.5)  # Gold border, semi-transparent
-	panel.add_theme_stylebox_override("panel", style_box)
+	# Hand-drawn box, same art as the other menus (UI/art/drawn/chip.png)
+	panel.add_theme_stylebox_override("panel", UiStyle.small_panel_box())
 	
 	container.add_child(panel)
 	

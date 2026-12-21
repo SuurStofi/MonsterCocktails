@@ -30,10 +30,22 @@ The hat flies without the beam while searching and shines it down once monsters 
 
 ## Café: `selling-spot/selling-spot.tscn`
 
-- `CafeUI/OrderBoard` is an instance of `selling-spot/order_board.tscn` (customer art, cocktail pictures, texts, Serve button).
-  On the root node: **Order Bonus** (customers pay this times the normal price), **Order Weights** (how often each cocktail
-  is asked for), **Cocktail Textures** (picture per cocktail).
+- **Monster customers**: `CustomerLayer/CustomerSpawner`. Its three children are the path:
+  `Entry` (where they appear), `Counter` (where the first one stands at the booth) and `Exit` (where they walk off).
+  Drag them in the editor. On the spawner: **Monster Textures** (who comes to buy), **Cocktail Textures**,
+  **Order Weights**, **Price Bonus** (customers pay this times the normal price), **Spawn Interval**, **Max Customers**, **Queue Gap**.
+- One customer is `selling-spot/customers/customer.tscn`: the `Body` sprite, the speech `Bubble` (back picture, cocktail
+  icon, price text) and the `Pick` tap area. On its root: size, hop height, rocking, walk speed and patience.
 - `CafeUI/ShopButton` and `CafeUI/ShopLabel`: the coin stack that opens the shop. Move or swap the picture freely.
+
+## Hand-drawn menus and buttons: `UI/art/drawn/`
+
+All panels and buttons are drawn pictures: `button_orange*.png`, `button_purple*.png` (normal, hover, pressed),
+`button_disabled.png`, `panel.png`, `chip.png` (small boxes like the coin counter), `bubble.png` (customer speech bubble).
+Redraw any of them by hand in any paint program and keep the same size; the corners must stay inside the
+margins in `DRAWN_MARGINS` at the top of `UI/ui_style.gd` because the middle gets stretched. `tools/draw_ui.py`
+can redraw them all from scratch (wobbly ink outlines). Menus made in code (`UI/ui_style.gd`) and scenes
+(`UI/game_theme.tres`) both use these files.
 
 ## Colours, fonts and buttons: `UI/game_theme.tres`
 

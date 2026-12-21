@@ -74,19 +74,7 @@ func create_timer_ui():
 	var panel = PanelContainer.new()
 	panel.custom_minimum_size = Vector2(300, 80)
 	
-	# Добавляем стиль для панели
-	var style_box = StyleBoxFlat.new()
-	style_box.bg_color = Color(0.1, 0.1, 0.15, 0.9)
-	style_box.corner_radius_top_left = 15
-	style_box.corner_radius_top_right = 15
-	style_box.corner_radius_bottom_left = 15
-	style_box.corner_radius_bottom_right = 15
-	style_box.border_width_left = 2
-	style_box.border_width_right = 2
-	style_box.border_width_top = 2
-	style_box.border_width_bottom = 2
-	style_box.border_color = Color(0.3, 0.6, 0.9, 1.0)
-	panel.add_theme_stylebox_override("panel", style_box)
+	panel.add_theme_stylebox_override("panel", UiStyle.small_panel_box())
 	
 	timer_ui.add_child(panel)
 	
@@ -100,16 +88,15 @@ func create_timer_ui():
 	var title = Label.new()
 	title.text = "Searching for monsters..."
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 18)
-	title.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0))
+	UiStyle.style_label(title, 22)
 	vbox.add_child(title)
 	
 	# Таймер
 	timer_label = Label.new()
 	timer_label.text = "10.0"
 	timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	timer_label.add_theme_font_size_override("font_size", 32)
-	timer_label.add_theme_color_override("font_color", Color(0.3, 0.8, 1.0))
+	UiStyle.style_label(timer_label, 36)
+	timer_label.add_theme_color_override("font_color", Color(0.55, 0.85, 1.0))
 	vbox.add_child(timer_label)
 
 func update_timer_display():
@@ -266,21 +253,7 @@ func show_game_menu():
 	panel.custom_minimum_size = Vector2(660, 380)
 	panel.modulate = Color(1, 1, 1, 0)
 	
-	# Стиль для панели
-	var style_box = StyleBoxFlat.new()
-	style_box.bg_color = Color(0.15, 0.15, 0.2, 0.95)
-	style_box.corner_radius_top_left = 20
-	style_box.corner_radius_top_right = 20
-	style_box.corner_radius_bottom_left = 20
-	style_box.corner_radius_bottom_right = 20
-	style_box.border_width_left = 3
-	style_box.border_width_right = 3
-	style_box.border_width_top = 3
-	style_box.border_width_bottom = 3
-	style_box.border_color = Color(0.3, 0.8, 0.4, 1.0)
-	style_box.shadow_size = 15
-	style_box.shadow_color = Color(0, 0, 0, 0.5)
-	panel.add_theme_stylebox_override("panel", style_box)
+	panel.add_theme_stylebox_override("panel", UiStyle.panel_box())
 	
 	menu.add_child(panel)
 	
@@ -304,16 +277,15 @@ func show_game_menu():
 	var zone_info: Dictionary = HuntRules.zone(Globals.hunt_zone)
 	title.text = "Monsters in %s!" % zone_info.name
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 40)
-	title.add_theme_color_override("font_color", Color(0.3, 1.0, 0.5))
+	UiStyle.style_label(title, 44)
+	title.add_theme_color_override("font_color", Color(0.55, 1.0, 0.5))
 	vbox.add_child(title)
 	
 	# Подзаголовок
 	var subtitle = Label.new()
 	subtitle.text = "%s: %s\nWin bonus: %d coins" % [zone_info.difficulty, zone_info.about, zone_info.win_bonus]
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 26)
-	subtitle.add_theme_color_override("font_color", Color(0.7, 0.7, 0.8))
+	UiStyle.style_label(subtitle, 26)
 	vbox.add_child(subtitle)
 	
 	# Спейсер
@@ -325,21 +297,7 @@ func show_game_menu():
 	var btn_yes = Button.new()
 	btn_yes.text = "Start!"
 	btn_yes.custom_minimum_size = Vector2(440, 76)
-	
-	var btn_style = StyleBoxFlat.new()
-	btn_style.bg_color = Color(0.2, 0.7, 0.3, 1.0)
-	btn_style.corner_radius_top_left = 10
-	btn_style.corner_radius_top_right = 10
-	btn_style.corner_radius_bottom_left = 10
-	btn_style.corner_radius_bottom_right = 10
-	btn_yes.add_theme_stylebox_override("normal", btn_style)
-	
-	var btn_hover = btn_style.duplicate()
-	btn_hover.bg_color = Color(0.3, 0.8, 0.4, 1.0)
-	btn_yes.add_theme_stylebox_override("hover", btn_hover)
-	
-	btn_yes.add_theme_font_size_override("font_size", 32)
-	btn_yes.add_theme_color_override("font_color", Color.WHITE)
+	UiStyle.style_button(btn_yes, true, 34)
 	btn_yes.pressed.connect(func(): start_game(menu))
 	vbox.add_child(btn_yes)
 	
@@ -347,21 +305,7 @@ func show_game_menu():
 	var btn_no = Button.new()
 	btn_no.text = "Cancel"
 	btn_no.custom_minimum_size = Vector2(440, 76)
-	
-	var btn_no_style = StyleBoxFlat.new()
-	btn_no_style.bg_color = Color(0.5, 0.2, 0.2, 1.0)
-	btn_no_style.corner_radius_top_left = 10
-	btn_no_style.corner_radius_top_right = 10
-	btn_no_style.corner_radius_bottom_left = 10
-	btn_no_style.corner_radius_bottom_right = 10
-	btn_no.add_theme_stylebox_override("normal", btn_no_style)
-	
-	var btn_no_hover = btn_no_style.duplicate()
-	btn_no_hover.bg_color = Color(0.7, 0.3, 0.3, 1.0)
-	btn_no.add_theme_stylebox_override("hover", btn_no_hover)
-	
-	btn_no.add_theme_font_size_override("font_size", 32)
-	btn_no.add_theme_color_override("font_color", Color.WHITE)
+	UiStyle.style_button(btn_no, false, 30)
 	btn_no.pressed.connect(func(): cancel_game(menu))
 	vbox.add_child(btn_no)
 	
