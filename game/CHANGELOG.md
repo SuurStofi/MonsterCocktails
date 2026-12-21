@@ -3,7 +3,7 @@
 All changes since build 1.2 (`monkok_31_10_25`, 31 Oct 2025).
 The project version in `project.godot` is still `1.2`; bump it when this is released.
 
-## [Unreleased]
+## [1.3.1] - 2026-12-21
 
 ### Removed
 - **Phantom wallet and all blockchain features.** The game is now fully offline. Gone: wallet login (`wallet_manager.gd`), the server client (`api_manager.gd`, `user_manager.gd`), the café wallet button and "Phantom Wallet Status" label, token minting and burning, server-tracked hunts, the "Sell for Solana" marketplace button, the SOL balance, cloud save (with its choice dialog), and the glitch-screen notice that reported wallet errors. Progress is kept in the local save only. Old saves still load; their `solana` and `cloud_wallet` fields are ignored.
