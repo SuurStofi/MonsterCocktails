@@ -74,6 +74,14 @@ func verify_signature(wallet_address: String, signature: String) -> Dictionary:
 func get_user_info(auth_token: String) -> Dictionary:
 	return await _request("/auth/me", HTTPClient.METHOD_GET, null, auth_token)
 
+# GET /game/save: returns {"save": Dictionary or null, "savedAt": unix seconds}
+func get_cloud_save(auth_token: String) -> Dictionary:
+	return await _request("/game/save", HTTPClient.METHOD_GET, null, auth_token)
+
+# PUT /game/save: 409 (with the stored "savedAt") if the cloud has a newer save
+func put_cloud_save(auth_token: String, save_data: Dictionary, saved_at: float) -> Dictionary:
+	return await _request("/game/save", HTTPClient.METHOD_PUT, {"save": save_data, "savedAt": saved_at}, auth_token)
+
 # POST /game/hunt/start: returns {"huntId"}
 func start_hunt(auth_token: String) -> Dictionary:
 	return await _request("/game/hunt/start", HTTPClient.METHOD_POST, {}, auth_token)

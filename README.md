@@ -101,6 +101,8 @@ Tests: `npm test` (unit) and `npm run test:integration` (in-memory MongoDB, Sola
 
 How minting works: the game calls `POST /game/hunt/start` and `POST /game/hunt/finish` around each hunt; caught monsters become credits on the server. `POST /tokens/mint` spends 1, 2 or 3 credits (Apple Juice, Orange Juice, Grape Soda), with a daily cap and cooldown per wallet. The limits are in `backend/config/rules.js` and can be set with environment variables (see `backend/.envExample`).
 
+Cloud save: when a wallet is logged in, the game also backs up its local progress with `GET`/`PUT /game/save` (checked and trimmed by `backend/utils/save.js`). The server never uses this backup for minting or the marketplace.
+
 Marketplace: a listing needs the seller's escrow deposit signature, and a purchase needs the buyer's SOL payment signature. Both are checked on chain and can be used once.
 
 Never commit `.env` or keypair files. The root `.gitignore` ignores `*.json` for this reason (except `package.json`, `package-lock.json`, `tsconfig.json` and the Godot project's files).

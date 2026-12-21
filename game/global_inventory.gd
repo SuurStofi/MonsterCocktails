@@ -84,7 +84,7 @@ func _ready():
 var _save_pending: bool = false
 
 func _request_save():
-	if _save_pending:
+	if _applying_save or _save_pending:
 		return
 	_save_pending = true
 	_flush_save.call_deferred()
@@ -474,21 +474,38 @@ func mark_hint_seen(id: String) -> void:
 	seen_hints[id] = true
 	_request_save()
 
-func save_to_file():
-	var save_data = {
+# --- Saving -------------------------------------------------------------
+# saved_at is the unix time of the last real change; cloud sync uses it to pick the newer save.
+# cloud_wallet is the wallet this device's save was last synced with ("" = never synced).
+var saved_at: float = 0.0
+var cloud_wallet: String = ""
+var _applying_save: bool = false
+
+## The progress part of the save (what is uploaded to the cloud).
+func to_save_dict() -> Dictionary:
+	return {
 		"version": 1,
-		"monsters": monsters,
-		"cocktails": cocktails,
+		"monsters": monsters.duplicate(),
+		"cocktails": cocktails.duplicate(),
 		"coins": coins,
 		"solana": solana,
-		"seen_hints": seen_hints
+		"seen_hints": seen_hints.duplicate()
 	}
+
+func save_to_file(touch: bool = true):
+	if touch:
+		saved_at = Time.get_unix_time_from_system()
+	var save_data := to_save_dict()
+	save_data["saved_at"] = saved_at
+	save_data["cloud_wallet"] = cloud_wallet
 	var file = FileAccess.open(save_path, FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(save_data))
 		file.close()
 	else:
 		push_warning("Failed to save inventory: " + str(FileAccess.get_open_error()))
+	if touch:
+		_schedule_cloud_upload()
 
 func load_from_file():
 	if not FileAccess.file_exists(save_path):
@@ -504,6 +521,14 @@ func load_from_file():
 		push_warning("Save file is corrupt, starting fresh")
 		return
 	var save_data: Dictionary = json.data
+	saved_at = max(0.0, float(save_data.get("saved_at", 0.0)))
+	cloud_wallet = str(save_data.get("cloud_wallet", ""))
+	apply_save_dict(save_data)
+	print("💾 Inventory loaded: ", monsters, " ", cocktails, " coins=", coins)
+
+## Replaces progress with the given save (local file or cloud). Unknown keys are ignored.
+func apply_save_dict(save_data: Dictionary) -> void:
+	_applying_save = true
 	# Merge known keys only (JSON numbers load as float, so cast back to int)
 	var saved_monsters = save_data.get("monsters", {})
 	if typeof(saved_monsters) == TYPE_DICTIONARY:
@@ -516,12 +541,83 @@ func load_from_file():
 	coins = max(0, int(save_data.get("coins", 0)))
 	solana = max(0.0, float(save_data.get("solana", 0.0)))
 	var saved_hints = save_data.get("seen_hints", {})
+	seen_hints = {}
 	if typeof(saved_hints) == TYPE_DICTIONARY:
 		for key in saved_hints.keys():
 			seen_hints[str(key)] = bool(saved_hints[key])
 	coins_changed.emit(coins)
 	solana_changed.emit(solana)
-	print("💾 Inventory loaded: ", monsters, " ", cocktails, " coins=", coins)
+	_applying_save = false
+
+# --- Cloud save ("Autosave" in the early concept diagram) ----------------
+# When a wallet is logged in, every save is also uploaded (at most once per CLOUD_UPLOAD_DELAY).
+# On login the newer of the local and cloud saves wins. The first time a device meets a wallet
+# that already has a cloud save, the player picks which one to keep.
+signal cloud_restored
+const CLOUD_UPLOAD_DELAY := 5.0
+var _cloud_upload_pending: bool = false
+
+func _cloud_ready() -> bool:
+	return has_node("/root/UserManager") and UserManager.is_user_authenticated() \
+		and UserManager.wallet_address != ""
+
+func _schedule_cloud_upload() -> void:
+	if _cloud_upload_pending or not _cloud_ready() or cloud_wallet != UserManager.wallet_address:
+		return
+	_cloud_upload_pending = true
+	await get_tree().create_timer(CLOUD_UPLOAD_DELAY, true).timeout
+	_cloud_upload_pending = false
+	if _cloud_ready():
+		await upload_to_cloud()
+
+func upload_to_cloud() -> void:
+	var result: Dictionary = await ApiManager.put_cloud_save(UserManager.get_auth_token(), to_save_dict(), saved_at)
+	if int(result.get("status", 200)) == 409:
+		# Another device saved newer progress: take it.
+		await sync_with_cloud()
+
+## Called after login. Returns once local and cloud saves agree (or the server can't be reached).
+func sync_with_cloud() -> void:
+	if not _cloud_ready():
+		return
+	var wallet: String = UserManager.wallet_address
+	var remote: Dictionary = await ApiManager.get_cloud_save(UserManager.get_auth_token())
+	if remote.has("error"):
+		return
+	var remote_save = remote.get("save")
+	var remote_at := float(remote.get("savedAt", 0))
+	var use_remote := false
+	var first_link := cloud_wallet != wallet
+	if typeof(remote_save) == TYPE_DICTIONARY:
+		if first_link:
+			# First sync of this device with this wallet: let the player choose.
+			use_remote = await CloudSavePrompt.ask(get_tree(), summarize(to_save_dict()), summarize(remote_save))
+		else:
+			use_remote = remote_at > saved_at
+	cloud_wallet = wallet
+	if use_remote:
+		apply_save_dict(remote_save)
+		saved_at = remote_at
+		save_to_file(false)
+		cloud_restored.emit()
+	elif remote_save == null or saved_at > remote_at or first_link:
+		if first_link and saved_at <= remote_at:
+			# The player kept this device's progress over a newer cloud save.
+			saved_at = max(Time.get_unix_time_from_system(), remote_at + 0.001)
+		save_to_file(false)
+		await upload_to_cloud()
+	else:
+		save_to_file(false)
+
+## One line describing a save, for the choice dialog.
+static func summarize(save_data: Dictionary) -> String:
+	var total_monsters := 0
+	var total_cocktails := 0
+	for v in (save_data.get("monsters", {}) as Dictionary).values():
+		total_monsters += int(v)
+	for v in (save_data.get("cocktails", {}) as Dictionary).values():
+		total_cocktails += int(v)
+	return "%d coins, %d monsters, %d cocktails" % [int(save_data.get("coins", 0)), total_monsters, total_cocktails]
 
 # Clear all inventory (useful for logout/reset)
 func clear_inventory():

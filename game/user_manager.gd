@@ -77,6 +77,8 @@ func get_user_data() -> Dictionary:
 
 func _on_authentication_complete(user_data: Dictionary):
 	set_user_data(user_data)
+	# Restore or back up progress first, so the balance sync below changes the right save
+	await GlobalInventory.sync_with_cloud()
 	# Fetch token balances after authentication
 	await fetch_token_balances()
 

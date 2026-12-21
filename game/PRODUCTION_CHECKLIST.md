@@ -78,7 +78,7 @@ Priorities:
 
 - [ ] **Version the save format.** The save file has `"version": 1`; add migration code the first time its structure changes.
 - [x] **Settings menu:** music and sound volume, and a "reset progress" button (`UI/settings_menu.gd`). Still open: language, and a "replay tutorial" button.
-- [ ] **Web saves live in the browser's IndexedDB** and are lost if the player clears site data. Mention this to players, or sync saves to the server for logged-in players.
+- [x] **Cloud save for logged-in players** (`GET`/`PUT /game/save`, `backend/utils/save.js`). The newer save wins; the first time a device meets a wallet that already has a cloud save, the player picks which to keep. Still open: players who never log in keep their save only in the browser (IndexedDB), so tell them, and test the sync on two real devices.
 
 ## 6. Code quality (P2)
 
