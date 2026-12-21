@@ -60,9 +60,10 @@ const MarketplaceApp = () => {
       
       const walletAddress = publicKey.toString();
       
-      const { nonce } = await authAPI.getNonce(walletAddress);
+      const { nonce, message: serverMessage } = await authAPI.getNonce(walletAddress);
       
-      const message = `Login to monster-cocktail Marketplace\nNonce: ${nonce}`;
+      // Sign exactly the message the server issued (it includes the domain, expiry and a single-use nonce)
+      const message = serverMessage || `Login to monster-cocktail Marketplace\nNonce: ${nonce}`;
       const encodedMessage = new TextEncoder().encode(message);
       
       const signature = await signMessage(encodedMessage);
@@ -273,10 +274,12 @@ const MarketplaceApp = () => {
       
       console.log('Tokens transferred to escrow:', signature);
       
+      // The server checks this deposit on chain before creating the listing
       const result = await marketplaceAPI.createListing(
         selectedItem,
         parseFloat(sellPrice),
-        parseInt(sellAmount)
+        parseInt(sellAmount),
+        signature
       );
       
       alert('Listing created successfully!');
@@ -293,7 +296,9 @@ const MarketplaceApp = () => {
       console.error('Error creating listing:', error);
       
       let errorMessage = 'Error creating listing';
-      if (error.message) {
+      if (error.response?.data?.error) {
+        errorMessage = error.response.data.error;
+      } else if (error.message) {
         errorMessage = error.message;
       }
       
@@ -377,7 +382,9 @@ const MarketplaceApp = () => {
       console.error('Error purchasing:', error);
       
       let errorMessage = 'Error during purchase';
-      if (error.message) {
+      if (error.response?.data?.error) {
+        errorMessage = error.response.data.error;
+      } else if (error.message) {
         errorMessage = error.message;
       }
       if (error.toString().includes('User rejected')) {
@@ -398,7 +405,7 @@ const MarketplaceApp = () => {
       setLoading(true);
       await marketplaceAPI.deleteListing(listingId);
       
-      alert('Listing removed');
+      alert('Listing removed. Your tokens were returned from escrow.');
       
       await loadUserData();
       await loadMarketListings();

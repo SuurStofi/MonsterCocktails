@@ -95,6 +95,12 @@ npm run dev
 
 Or with Docker from the repository root: `docker compose up --build` (port 3001).
 
+Tests: `npm test` (unit) and `npm run test:integration` (in-memory MongoDB, Solana mocked).
+
+How minting works: the game calls `POST /game/hunt/start` and `POST /game/hunt/finish` around each hunt; caught monsters become credits on the server. `POST /tokens/mint` spends 1, 2 or 3 credits (Apple Juice, Orange Juice, Grape Soda), with a daily cap and cooldown per wallet. The limits are in `backend/config/rules.js` and can be set with environment variables (see `backend/.envExample`).
+
+Marketplace: a listing needs the seller's escrow deposit signature, and a purchase needs the buyer's SOL payment signature. Both are checked on chain and can be used once.
+
 Never commit `.env` or keypair files. The root `.gitignore` ignores `*.json` for this reason (except `package.json`, `package-lock.json`, `tsconfig.json` and the Godot project's files).
 
 ## Marketplace (`markerplace/`)

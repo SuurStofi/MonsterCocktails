@@ -30,6 +30,7 @@ signal cocktail_removed(cocktail_name, new_count)
 signal coins_changed(new_amount)
 signal solana_changed(new_amount)
 signal inventory_synced()
+signal mint_failed(cocktail_name, reason)
 
 # Prices
 var cocktail_prices = {
@@ -301,13 +302,17 @@ func collect_cocktail(cocktail_name: String) -> bool:
 		# Small delay to prevent HTTP request conflicts if collecting multiple items quickly
 		await get_tree().create_timer(0.1).timeout
 		
-		# Mint token on blockchain (this will auto-sync inventory)
-		await UserManager.claim_tokens(token_type)
-		
-		# NOTE: We don't check success or add locally here because:
-		# 1. If successful, the balance_updated signal already synced inventory
-		# 2. If failed, we don't want to add locally and cause desync
-		print("✅ Blockchain minting process complete")
+		# Mint token on blockchain. On success the balance sync updates the inventory.
+		var result = await UserManager.claim_tokens(token_type)
+		if result.get("success", false):
+			print("✅ Blockchain minting process complete")
+			return true
+
+		# Minting refused or failed (not enough hunt credits, daily limit, server down):
+		# keep the cocktail locally so the player does not lose it.
+		print("⚠️ Not minted (", result.get("error", "unknown error"), "), keeping it locally")
+		mint_failed.emit(cocktail_name, str(result.get("error", "")))
+		add_cocktail(cocktail_name)
 		return true
 	else:
 		# Offline mode - just add locally

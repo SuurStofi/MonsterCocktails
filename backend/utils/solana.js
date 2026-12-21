@@ -93,15 +93,15 @@ export const mintTokensToPlayer = async (mintAddress, playerAddress, amount) => 
   return signature;
 };
 
-export const transferFromEscrowToBuyer = async (mintAddress, buyerAddress, amount) => {
+// Send tokens out of the escrow account (owned by the authority) to `recipientAddress`.
+export const transferFromEscrow = async (mintAddress, recipientAddress, amount) => {
   const connection = getSolanaConnection();
   const authority = getAuthorityKeypair();
   const mint = new PublicKey(mintAddress);
-  const buyer = new PublicKey(buyerAddress);
+  const recipient = new PublicKey(recipientAddress);
 
-  // Escrow ATA owned by authority
   const { address: escrowAta } = await getOrCreateAssociatedTokenAccount(mint, authority.publicKey);
-  const { address: buyerAta, needsCreation } = await getOrCreateAssociatedTokenAccount(mint, buyer);
+  const { address: recipientAta, needsCreation } = await getOrCreateAssociatedTokenAccount(mint, recipient);
 
   const transaction = new Transaction();
 
@@ -109,8 +109,8 @@ export const transferFromEscrowToBuyer = async (mintAddress, buyerAddress, amoun
     transaction.add(
       createAssociatedTokenAccountInstruction(
         authority.publicKey,
-        buyerAta,
-        buyer,
+        recipientAta,
+        recipient,
         mint
       )
     );
@@ -119,19 +119,25 @@ export const transferFromEscrowToBuyer = async (mintAddress, buyerAddress, amoun
   transaction.add(
     createTransferInstruction(
       escrowAta,
-      buyerAta,
+      recipientAta,
       authority.publicKey,
-      amount * Math.pow(10, 9)
+      BigInt(amount) * 10n ** 9n
     )
   );
 
-  const signature = await sendAndConfirmTransaction(
-    connection,
-    transaction,
-    [authority]
-  );
+  return sendAndConfirmTransaction(connection, transaction, [authority]);
+};
 
-  return signature;
+// Kept for older imports.
+export const transferFromEscrowToBuyer = transferFromEscrow;
+
+// Fetch a confirmed transaction in parsed form, or null if it is not found.
+export const getParsedTransaction = async (signature) => {
+  const connection = getSolanaConnection();
+  return connection.getParsedTransaction(signature, {
+    commitment: 'confirmed',
+    maxSupportedTransactionVersion: 0,
+  });
 };
 
 export const getTokenBalance = async (mintAddress, ownerAddress) => {

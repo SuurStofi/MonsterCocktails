@@ -4,7 +4,8 @@ import { authenticateToken, optionalAuth } from '../middleware/auth.js';
 import { getTokenMints, TOKEN_NAMES, getAuthorityKeypair } from '../config/solana.js';
 import Listing from '../models/Listing.js';
 import User from '../models/User.js';
-import { mintTokensToPlayer, transferFromEscrowToBuyer, getTokenBalance, getEscrowInfoForMint } from '../utils/solana.js';
+import { transferFromEscrow, getEscrowInfoForMint, getParsedTransaction, getOrCreateAssociatedTokenAccount } from '../utils/solana.js';
+import { hasTokenDeposit, hasSolPayment, solToLamports, tokensToRaw } from '../utils/verify.js';
 
 const router = express.Router();
 
@@ -75,13 +76,16 @@ router.get('/escrow/:tokenType', authenticateToken, async (req, res) => {
   }
 });
 
+// Create a listing. The seller first sends the tokens to escrow, then calls this with that
+// transaction's signature. The server checks the deposit on chain before listing anything.
 router.post(
   '/listings',
   authenticateToken,
   [
     body('tokenType').isIn(['APPLE_JUICE', 'ORANGE_JUICE', 'GRAPE_SODA']).withMessage('Invalid token type'),
     body('price').isFloat({ min: 0.001 }).withMessage('Price must be greater than 0.001 SOL'),
-    body('amount').isInt({ min: 1 }).withMessage('Amount must be greater than 0'),
+    body('amount').isInt({ min: 1, max: 1000000 }).withMessage('Amount must be a whole number greater than 0'),
+    body('depositSignature').isString().notEmpty().withMessage('depositSignature (the escrow transfer) is required'),
   ],
   async (req, res) => {
     try {
@@ -90,25 +94,35 @@ router.post(
         return res.status(400).json({ errors: errors.array() });
       }
 
-      const { tokenType, price, amount } = req.body;
+      const { tokenType, price, depositSignature } = req.body;
+      const amount = parseInt(req.body.amount, 10);
       const { walletAddress } = req.user;
 
-      const tokenMints = getTokenMints();
-      const mintAddress = tokenMints[tokenType];
-
+      const mintAddress = getTokenMints()[tokenType];
       if (!mintAddress) {
         return res.status(400).json({ error: 'Token not configured' });
       }
 
-      // Check escrow balance (seller must have transferred tokens to escrow before creating listing)
+      if (await Listing.exists({ depositSignature })) {
+        return res.status(409).json({ error: 'This deposit is already used by another listing' });
+      }
+
       const authority = getAuthorityKeypair();
-      const { getOrCreateAssociatedTokenAccount } = await import('../utils/solana.js');
       const { address: escrowAccount } = await getOrCreateAssociatedTokenAccount(mintAddress, authority.publicKey);
-      const escrowBalance = await getTokenBalance(mintAddress.toString(), escrowAccount.toString());
-      
-      // Note: This check validates that tokens were deposited to escrow
-      // We cannot check before transfer happens on frontend, but this ensures tokens are locked
-      // Frontend should handle the transfer before calling this endpoint
+      const parsedTx = await getParsedTransaction(depositSignature);
+
+      const deposited = hasTokenDeposit(parsedTx, {
+        ownerAddress: walletAddress,
+        destinationTokenAccount: escrowAccount.toString(),
+        mintAddress: mintAddress.toString(),
+        rawAmount: tokensToRaw(amount),
+      });
+
+      if (!deposited) {
+        return res.status(400).json({
+          error: 'Deposit not found: the transaction must be confirmed and send exactly this amount from your wallet to escrow',
+        });
+      }
 
       const listing = new Listing({
         tokenMint: mintAddress.toString(),
@@ -117,6 +131,7 @@ router.post(
         price,
         amount,
         status: 'active',
+        depositSignature,
       });
 
       await listing.save();
@@ -132,12 +147,16 @@ router.post(
         listing,
       });
     } catch (error) {
+      if (error?.code === 11000) {
+        return res.status(409).json({ error: 'This deposit is already used by another listing' });
+      }
       console.error(error);
       res.status(500).json({ error: 'Server error' });
     }
   }
 );
 
+// Cancel a listing and return the escrowed tokens to the seller.
 router.delete('/listings/:id', authenticateToken, async (req, res) => {
   try {
     const { walletAddress } = req.user;
@@ -151,17 +170,33 @@ router.delete('/listings/:id', authenticateToken, async (req, res) => {
       return res.status(403).json({ error: 'You cannot delete someone else\'s listing' });
     }
 
-    if (listing.status !== 'active') {
+    // Claim the listing atomically, so it cannot be bought or cancelled twice meanwhile.
+    const claimed = await Listing.findOneAndUpdate(
+      { _id: listing._id, status: 'active' },
+      { $set: { status: 'cancelled', updatedAt: new Date() } },
+      { new: true }
+    );
+
+    if (!claimed) {
       return res.status(400).json({ error: 'Listing is not active' });
     }
 
-    listing.status = 'cancelled';
-    listing.updatedAt = new Date();
-    await listing.save();
+    // Listings made before deposits were checked have no verified deposit: nothing to return.
+    if (claimed.depositSignature) {
+      try {
+        claimed.deliverySignature = await transferFromEscrow(claimed.tokenMint, walletAddress, Number(claimed.amount));
+        await claimed.save();
+      } catch (transferError) {
+        console.error('Escrow refund error:', transferError);
+        await Listing.updateOne({ _id: claimed._id }, { $set: { status: 'active', updatedAt: new Date() } });
+        return res.status(500).json({ error: 'Could not return your tokens from escrow. The listing is still active.' });
+      }
+    }
 
     res.json({
       success: true,
       message: 'Listing cancelled',
+      refundSignature: claimed.deliverySignature,
     });
   } catch (error) {
     console.error(error);
@@ -202,12 +237,14 @@ router.post('/buy/:id', authenticateToken, async (req, res) => {
   }
 });
 
+// Confirm a purchase. The buyer has paid the seller in SOL; the server checks that payment
+// on chain, then sends the escrowed tokens to the buyer.
 router.post(
   '/confirm-purchase',
   authenticateToken,
   [
     body('listingId').isMongoId().withMessage('Invalid listing ID'),
-    body('transactionSignature').notEmpty().withMessage('Transaction signature is required'),
+    body('transactionSignature').isString().notEmpty().withMessage('Transaction signature is required'),
   ],
   async (req, res) => {
     try {
@@ -229,23 +266,49 @@ router.post(
         return res.status(400).json({ error: 'Listing is not active' });
       }
 
-      // Transfer purchased tokens from escrow to buyer
-      try {
-        await transferFromEscrowToBuyer(
-          listing.tokenMint.toString(),
-          walletAddress,
-          Number(listing.amount)
-        );
-      } catch (transferError) {
-        console.error('Escrow transfer error:', transferError);
-        return res.status(500).json({ error: 'Failed to deliver tokens to buyer' });
+      if (listing.seller === walletAddress) {
+        return res.status(400).json({ error: 'You cannot buy your own listing' });
       }
 
-      listing.status = 'sold';
-      listing.buyer = walletAddress;
-      listing.transactionSignature = transactionSignature;
-      listing.updatedAt = new Date();
-      await listing.save();
+      if (await Listing.exists({ transactionSignature })) {
+        return res.status(409).json({ error: 'This payment was already used' });
+      }
+
+      const parsedTx = await getParsedTransaction(transactionSignature);
+      const paid = hasSolPayment(parsedTx, {
+        fromAddress: walletAddress,
+        toAddress: listing.seller,
+        minLamports: solToLamports(listing.price),
+      });
+
+      if (!paid) {
+        return res.status(402).json({
+          error: 'Payment not found: the transaction must be confirmed and pay the seller the full price from your wallet',
+        });
+      }
+
+      // Claim the listing atomically. The unique index on transactionSignature also stops reuse.
+      const claimed = await Listing.findOneAndUpdate(
+        { _id: listing._id, status: 'active' },
+        { $set: { status: 'pending', buyer: walletAddress, transactionSignature, updatedAt: new Date() } },
+        { new: true }
+      );
+
+      if (!claimed) {
+        return res.status(409).json({ error: 'Listing was just sold or cancelled. Contact support with your transaction signature for a refund.' });
+      }
+
+      try {
+        claimed.deliverySignature = await transferFromEscrow(claimed.tokenMint, walletAddress, Number(claimed.amount));
+      } catch (transferError) {
+        // Payment is verified, so keep the listing as pending for a manual retry instead of reopening it.
+        console.error('Escrow transfer error:', transferError);
+        return res.status(500).json({ error: 'Payment received, but token delivery failed. It will be retried; contact support with your transaction signature.' });
+      }
+
+      claimed.status = 'sold';
+      claimed.updatedAt = new Date();
+      await claimed.save();
 
       await User.findOneAndUpdate(
         { walletAddress },
@@ -255,8 +318,12 @@ router.post(
       res.json({
         success: true,
         message: 'Purchase confirmed successfully',
+        deliverySignature: claimed.deliverySignature,
       });
     } catch (error) {
+      if (error?.code === 11000) {
+        return res.status(409).json({ error: 'This payment was already used' });
+      }
       console.error(error);
       res.status(500).json({ error: 'Server error' });
     }

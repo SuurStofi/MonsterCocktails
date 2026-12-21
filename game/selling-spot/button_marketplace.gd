@@ -45,8 +45,6 @@ func _run_test():
 	print("  1. Connect Ghost wallet")
 	print("  2. Authenticate with server")
 	print("  3. Get user info")
-	print("  4. Claim APPLE_JUICE tokens")
-	print("  5. Check inventory")
 	print("")
 	
 	# Step 1: Connect wallet
@@ -79,22 +77,11 @@ func _on_authentication_complete(user_data: Dictionary):
 	print("   Purchases: ", user.totalPurchases)
 	print("   Listings Created: ", user.totalListingsCreated)
 	
-	_show_status("Got user info! Claiming tokens...")
+	# Tokens are only minted for cocktails made from monsters caught in hunts,
+	# so this button no longer claims a free token.
+	_show_status("Logged in!")
 	await get_tree().create_timer(1.0).timeout
-	
-	# Step 4: Claim tokens
-	print("\n🎁 Step 4: Claiming APPLE_JUICE tokens...")
-	_show_status("Claiming APPLE_JUICE tokens...")
-	await UserManager.claim_tokens("APPLE_JUICE")
-	
-	await get_tree().create_timer(1.0).timeout
-	
-	# Step 5: Check inventory (no sync function in original version)
-	print("\n📦 Step 5: Checking inventory...")
-	_show_status("Checking inventory...")
-	
-	await get_tree().create_timer(1.0).timeout
-	
+
 	# Final results
 	_show_test_results()
 
