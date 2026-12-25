@@ -7,66 +7,6 @@ Conventions
 - Public functions show important parameters and return values.
 - Many scripts log with emoji-prefixed messages for easier filtering in the Output.
 
-ApiManager — api_manager.gd
-- Path: res://api_manager.gd
-- Type: Autoload (Node)
-- Responsibility: All HTTP/HTTPS REST calls to backend API.
-- Constants
-  - BASE_URL: String — "https://api.monster-cocktail.com"
-- Signals
-  - `request_completed(result: Dictionary)`
-  - `request_failed(error: String)`
-- Key functions (async via `await request_completed`)
-  - `get_nonce(wallet_address: String) -> String`
-  - `verify_signature(wallet_address: String, signature: String) -> Dictionary`
-  - `get_user_info(auth_token: String) -> Dictionary`
-  - `mint_tokens(auth_token: String, token_type: String) -> Dictionary`
-  - `claim_tokens(auth_token: String, token_type: String) -> Dictionary` (alias)
-  - `burn_tokens(auth_token: String, token_type: String, amount: int = 1) -> Dictionary`
-  - `get_token_balance(wallet_address: String) -> Dictionary` (see file for full list)
-- Usage
-  - Called from `WalletManager` (auth) and `UserManager` (balances, mint/burn).
-
-WalletManager — wallet_manager.gd
-- Path: res://wallet_manager.gd
-- Type: Autoload (Node)
-- Responsibility: Manage Solana wallet connection in web builds (Phantom), sign messages, and trigger authentication flow.
-- Signals
-  - `wallet_connected(wallet_address: String)`
-  - `wallet_disconnected()`
-  - `authentication_complete(user_data: Dictionary)`
-  - `authentication_failed(error: String)`
-- Web/JS bridge
-  - Injects `window.godotWalletInterface` with methods: `connectWallet()`, `disconnectWallet()`, `setPendingMessage(msg)`, `signPendingMessage()`, and `isWalletConnected()`.
-  - Uses base58 for signature encoding.
-- Key functions
-  - `connect_wallet()` → triggers JS bridge and awaits result.
-  - `authenticate_with_signature(nonce: String)` → signs and verifies via `ApiManager`.
-  - Helpers `_process_wallet_connection(json_result)`, `_wait_for_wallet_result()` etc.
-- Interactions
-  - On success updates `UserManager` with `auth_token` and `wallet_address` and emits `authentication_complete`.
-
-UserManager — user_manager.gd
-- Path: res://user_manager.gd
-- Type: Autoload (Node)
-- Responsibility: Holds authenticated user state and token balances; provides mint/burn/claim wrappers.
-- Core state
-  - `is_authenticated: bool`, `auth_token: String`, `wallet_address: String`
-  - Profile: `username`, `email`, `created_at`, `last_login`
-  - `token_balances: { APPLE_JUICE, ORANGE_JUICE, GRAPE_SODA }`
-- Signals
-  - `user_data_updated(data: Dictionary)`
-  - `tokens_claimed(token_type: String, amount: int)`
-  - `balance_updated(balances: Dictionary)`
-- Key functions
-  - `set_user_data(data: Dictionary)` and `clear_user_data()`
-  - `refresh_user_data()`
-  - `claim_tokens(token_type: String)` → via ApiManager
-  - `consume_tokens(cocktail_name: String, amount: int = 1) -> bool` → burn via ApiManager
-  - `fetch_token_balances()` → via ApiManager, emits `balance_updated` and syncs inventory
-- Mapping helpers
-  - `_get_token_type_from_cocktail(cocktail_name: String) -> String`
-
 GlobalInventory — global_inventory.gd
 - Path: res://global_inventory.gd
 - Type: Autoload (Node)
@@ -74,16 +14,16 @@ GlobalInventory — global_inventory.gd
 - State
   - `monsters: {"Blue Monster", "Purple Monster", "Violet Monster", "Orange Monster"}`
   - `cocktails: {"Basic Juice", "Double Mix", "Triple Blast"}`
-  - `coins: int`, `solana: float`
+  - `coins: int`, `upgrades`, `total_wins`, `streak`
   - pricing dictionaries for cocktails and monsters
 - Signals
   - `monster_added(name, count)`, `monster_removed(name, count)`
   - `cocktail_added(name, count)`, `cocktail_removed(name, count)`
-  - `coins_changed(amount)`, `solana_changed(amount)`
+  - `coins_changed(amount)`, `upgrades_changed`
 - Key functions
   - Monster: `add_monster(name)`, `remove_monster(name)`, counts and totals
-  - Converter integration: `transfer_monster_to_converter(name)`, `process_cocktail(cocktail_name)`
-  - Currency: `add_coins(n)`, `spend_coins(n)`, getters
+  - Converter integration: `transfer_monster_to_converter(name)`, `collect_cocktail(cocktail_name)`
+  - Currency: `add_coins(n)`, `remove_coins(n)`, `buy_upgrade(key)`, getters
 
 CurrencyDisplay — Currency/currency_display.gd
 - Path: res://Currency/currency_display.gd
