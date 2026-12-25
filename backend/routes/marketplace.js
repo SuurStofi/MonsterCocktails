@@ -184,7 +184,7 @@ router.delete('/listings/:id', authenticateToken, async (req, res) => {
     const claimed = await Listing.findOneAndUpdate(
       { _id: listing._id, status: 'active' },
       { $set: { status: 'cancelled', updatedAt: new Date() } },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!claimed) {
@@ -316,7 +316,7 @@ router.post(
       const claimed = await Listing.findOneAndUpdate(
         { _id: listing._id, status: 'active' },
         { $set: { status: 'pending', buyer: walletAddress, transactionSignature, updatedAt: new Date() } },
-        { new: true }
+        { returnDocument: 'after' }
       );
 
       if (!claimed) {

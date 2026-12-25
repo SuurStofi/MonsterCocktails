@@ -91,7 +91,7 @@ router.post('/mint', mintLimiter, authenticateToken, async (req, res) => {
         $or: [{ lastMintAt: null }, { lastMintAt: { $lte: cooldownCutoff } }],
       },
       { $inc: { mintsToday: 1, monsterCredits: -cost }, $set: { lastMintAt: now } },
-      { new: false }
+      { returnDocument: 'before' }
     );
 
     if (!reserved) {
