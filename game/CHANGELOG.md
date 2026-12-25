@@ -5,8 +5,8 @@ All changes since build 1.2 (`monkok_31_10_25`, 31 Oct 2025).
 ## [1.3.2] - 2026-12-25
 
 ### Fixed
-- **Game could freeze on the loading screen.** Opening the pause menu on the win screen let its timer change scene while the game was paused. The win screen now waits until you unpause.
-- **Hunt ran behind an open hint.** The pause key under a first-time hint unpaused the hunt while the hint stayed on screen. The key does nothing there now.
+- **Game could freeze on the loading screen.** Opening the pause menu on the win screen let its timer change scene while the game was paused. The win screen now waits until you unpause, and the pause key does nothing while the scene is changing.
+- **Hunt ran behind an open hint.** The pause key under a first-time hint unpaused the hunt while the hint stayed on screen. The key does nothing there now. Hints, the pause menu, the settings and the "turn your phone" cover each hold their own pause, so closing one no longer undoes another's.
 - **Turning a phone upright and back** unpaused the game under an open hint or pause menu.
 - **Sell menu in the converter** opened in the corner, under the chamber controls, so parts of its buttons could not be pressed. It is centered now, with the screen behind it dimmed.
 - **Missing sun in the hunt.** The export left out `sun3.png`, which the hunt scene uses.
@@ -16,7 +16,7 @@ All changes since build 1.2 (`monkok_31_10_25`, 31 Oct 2025).
 - "Use in Game" in the sell menu. It destroyed the cocktail and gave nothing for it.
 
 ### Added
-- Tests for pausing and for the sell menu (32 tests).
+- Tests for pausing and for the sell menu (36 tests).
 
 ## [1.3.1] - 2026-12-21
 

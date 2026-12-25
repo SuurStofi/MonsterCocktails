@@ -12,7 +12,6 @@ signal closed
 var pages: PackedStringArray = []
 var page := 0
 var hint_id := ""
-var was_paused := false
 
 var _text: Label
 var _button: Button
@@ -42,8 +41,7 @@ func _add_when_ready(tree: SceneTree) -> void:
 func _ready():
 	layer = 90  # above game UI (the hunt UI is 65), below the scene fade (100)
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	was_paused = get_tree().paused
-	get_tree().paused = true
+	Globals.hold_pause(self)
 
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.55)
@@ -115,6 +113,9 @@ func _next_page():
 		_show_page()
 		return
 	GlobalInventory.mark_hint_seen(hint_id)
-	get_tree().paused = was_paused
+	Globals.release_pause(self)
 	closed.emit()
 	queue_free()
+
+func _exit_tree() -> void:
+	Globals.release_pause(self)

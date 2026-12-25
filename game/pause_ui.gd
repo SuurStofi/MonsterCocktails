@@ -42,10 +42,13 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
-		if visible:
-			close()
-		elif not get_tree().paused:  # already paused: a hint is open, leave it alone
-			open()
+		# Not under a hint or the "turn your phone" cover, and not while the scene is changing:
+		# the next scene would start paused, without this menu to continue from.
+		if not SceneTransition.is_transitioning and not Globals.paused_by_other(self):
+			if visible:
+				close()
+			else:
+				open()
 		get_viewport().set_input_as_handled()  # Mark as handled to prevent bubbling
 
 func _on_stop_button() -> void:
@@ -58,7 +61,7 @@ func open() -> void:
 	Input.action_release("move_jump")
 	
 	visible = true
-	get_tree().paused = true
+	Globals.hold_pause(self)
 	
 	# Optional: Grab focus on continue button for keyboard/gamepad navigation
 	if continue_btn:
@@ -66,16 +69,19 @@ func open() -> void:
 
 func close() -> void:
 	visible = false
-	get_tree().paused = false
+	Globals.release_pause(self)
+
+func _exit_tree() -> void:
+	Globals.release_pause(self)
 
 func _on_continue() -> void:
 	close()
 
 func _on_reset() -> void:
-	get_tree().paused = false
+	close()
 	get_tree().reload_current_scene()
 
 func _on_main_menu() -> void:
-	get_tree().paused = false
+	close()
 	if main_menu_scene != "":
 		get_tree().change_scene_to_file(main_menu_scene)
