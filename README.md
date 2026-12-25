@@ -44,7 +44,7 @@ Autoloads (`game/project.godot`):
 
 Tests: `godot --headless --path game res://tests/run_tests.tscn` (exit code 1 on failure).
 
-Export: Project → Export. Presets: **Web** (writes to `../release/itch-web/index.html`, outside the repo) and **Windows Desktop**.
+Export: Project → Export. Presets: **Monster Cocktails** (web; writes to `../release/itch-web/index.html`, outside the repo) and **Windows Desktop**.
 
 High-level architecture (Godot client)
 ```mermaid
@@ -105,7 +105,7 @@ Cloud save: a logged-in client can back up its progress with `GET`/`PUT /game/sa
 
 Marketplace: a listing needs the seller's escrow deposit signature, and a purchase needs the buyer's SOL payment signature. Both are checked on chain and can be used once, and a payment made before the listing existed does not count.
 
-Listings with the status `pending` need a person: a token transfer failed, or its result is unknown. Look up `deliverySignature` (if set) in a Solana explorer before sending anything again.
+Listings with the status `pending` need a person: a token transfer failed, or its result is unknown. The signature is stored in `deliverySignature` before the transfer is sent, so look it up in a Solana explorer first and send again only if that transaction failed or never landed. No signature means nothing was sent. With a `buyer` the tokens belong to the buyer, without one it is a refund to the seller. A buyer who paid but lost the listing to someone else (error 409) is not recorded: ask for their payment signature.
 
 Never commit `.env` or keypair files. The root `.gitignore` ignores `*.json` for this reason (except `package.json`, `package-lock.json`, `tsconfig.json` and the Godot project's files).
 

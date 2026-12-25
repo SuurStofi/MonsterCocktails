@@ -111,7 +111,10 @@ router.post('/mint', mintLimiter, authenticateToken, async (req, res) => {
 
     console.log(`🪙 Minting ${tokenType} to ${walletAddress}`);
     const signature = await mintTokensToPlayer(mintAddress.toString(), walletAddress, 1);
-    await User.updateOne({ _id: userId }, { $inc: { totalTokensMinted: 1 } });
+    // The token exists now: a database error in this counter must not give the credits back.
+    await User.updateOne({ _id: userId }, { $inc: { totalTokensMinted: 1 } }).catch((counterError) =>
+      console.error('Mint counter update failed:', counterError)
+    );
     console.log(`Mint successful: ${tokenType} to ${walletAddress}, signature: ${signature}`);
 
     res.json({

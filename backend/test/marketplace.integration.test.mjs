@@ -29,7 +29,11 @@ mock.module(solanaUrl, {
     ...real,
     getOrCreateAssociatedTokenAccount: async () => ({ address: escrow, needsCreation: false }),
     getParsedTransaction: async (signature) => chain.get(signature) ?? null,
-    transferFromEscrow: async (mint, to, amount) => { transfers.push({ to, amount }); return transfer(); },
+    transferFromEscrow: async (mint, to, amount, { onSigned }) => {
+      await onSigned('SIGNED');
+      transfers.push({ to, amount });
+      return transfer();
+    },
   },
 });
 
@@ -125,15 +129,46 @@ test('a refund that certainly failed can be tried again', async () => {
 
 test('a refund with an unknown result cannot be claimed twice', async () => {
   const id = await list();
-  transfer = () => { throw new UnknownOutcomeError('MAYBE', new Error('timed out')); };
+  transfer = () => { throw new UnknownOutcomeError('SIGNED', new Error('timed out')); };
   const first = await call('DELETE', `/marketplace/listings/${id}`, seller);
   assert.equal(first.status, 502);
-  assert.equal(first.body.refundSignature, 'MAYBE');
+  assert.equal(first.body.refundSignature, 'SIGNED');
   assert.equal((await call('DELETE', `/marketplace/listings/${id}`, seller)).status, 400);
   assert.equal(transfers.length, 1);
   const listing = await Listing.findById(id);
   assert.equal(listing.status, 'pending');
-  assert.equal(listing.deliverySignature, 'MAYBE');
+  assert.equal(listing.deliverySignature, 'SIGNED');
+});
+
+test('while tokens are on their way the listing is pending and shows the signature', async () => {
+  let during;
+  const watch = (id) => async () => { during = await Listing.findById(id).lean(); return 'SIGNED'; };
+  let id = await list();
+  transfer = watch(id);
+  assert.equal((await call('DELETE', `/marketplace/listings/${id}`, seller)).status, 200);
+  assert.deepEqual([during.status, during.deliverySignature], ['pending', 'SIGNED'], 'refund');
+  assert.equal((await Listing.findById(id)).status, 'cancelled');
+  await Listing.deleteMany({});
+  id = await list();
+  pay('PAYMENT', 500_000_000);
+  transfer = watch(id);
+  assert.equal((await buy(id, 'PAYMENT')).status, 200);
+  assert.deepEqual([during.status, during.deliverySignature], ['pending', 'SIGNED'], 'purchase');
+});
+
+test('a delivery that failed keeps its signature only if it may have landed', async () => {
+  let id = await list();
+  pay('PAYMENT', 500_000_000);
+  transfer = () => { throw new UnknownOutcomeError('SIGNED', new Error('timed out')); };
+  assert.equal((await buy(id, 'PAYMENT')).status, 500);
+  let listing = await Listing.findById(id);
+  assert.deepEqual([listing.status, listing.deliverySignature], ['pending', 'SIGNED']);
+  await Listing.deleteMany({});
+  id = await list();
+  transfer = () => { throw new Error('no funds'); };
+  assert.equal((await buy(id, 'PAYMENT')).status, 500);
+  listing = await Listing.findById(id);
+  assert.deepEqual([listing.status, listing.deliverySignature], ['pending', undefined]);
 });
 
 test('objects and numbers in place of strings are refused or ignored', async () => {

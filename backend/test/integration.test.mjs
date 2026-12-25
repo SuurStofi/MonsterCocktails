@@ -16,7 +16,7 @@ process.env.GRAPE_SODA_MINT = '11111111111111111111111111111111';
 let failMint = false;
 const solanaUrl = new URL('../utils/solana.js', import.meta.url).href;
 const real = await import(solanaUrl);
-mock.module(solanaUrl, { namedExports: { ...real, mintTokensToPlayer: async () => { if (failMint) throw new Error('rpc down'); return 'SIG'; } } });
+mock.module(solanaUrl, { namedExports: { ...real, mintTokensToPlayer: async () => { if (failMint) throw failMint === true ? new Error('rpc down') : failMint; return 'SIG'; } } });
 
 const { default: mongoose } = await import('mongoose');
 const { default: express } = await import('express');
@@ -94,6 +94,18 @@ test('parallel mints cannot overspend credits', async () => {
   const results = await Promise.all(Array.from({ length: 8 }, () => post('/tokens/mint', { tokenType: 'APPLE_JUICE' }, token)));
   assert.equal(results.filter((x) => x.status === 200).length, 1);
   assert.equal((await User.findOne({})).monsterCredits, 0);
+});
+
+test('a mint with an unknown result does not give the credits back', async () => {
+  const User = (await import('../models/User.js')).default;
+  const { UnknownOutcomeError } = await import('../utils/send.js');
+  await User.updateOne({}, { $set: { monsterCredits: 2, mintsToday: 0 } });
+  failMint = new UnknownOutcomeError('MAYBE', new Error('timed out'));
+  const r = await post('/tokens/mint', { tokenType: 'APPLE_JUICE' }, token);
+  failMint = false;
+  assert.equal(r.status, 502); assert.equal(r.body.signature, 'MAYBE');
+  const user = await User.findOne({});
+  assert.equal(user.monsterCredits, 1); assert.equal(user.mintsToday, 1);
 });
 
 test('credits cap at MAX_MONSTER_CREDITS', async () => {

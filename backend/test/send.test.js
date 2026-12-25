@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Keypair, SendTransactionError, SystemProgram, Transaction } from '@solana/web3.js';
 import { sendAndSettle, UnknownOutcomeError } from '../utils/send.js';
+import { memoInstruction } from '../utils/solana.js';
 
 const signer = Keypair.generate();
 const transfer = () =>
@@ -40,4 +41,32 @@ test('a lost answer is reported as unknown, with the signature', async () => {
   await assert.rejects(run({ sendRawTransaction: timeout }), unknown);
   await assert.rejects(run({ confirmTransaction: timeout }), unknown);
   await assert.rejects(run({ confirmTransaction: timeout, getSignatureStatus: timeout }), unknown);
+});
+
+test('the signature is handed over before anything is sent', async () => {
+  const order = [];
+  const sent = await sendAndSettle(
+    connection({ sendRawTransaction: async () => { order.push('sent'); } }), transfer(), signer,
+    async (signature) => { order.push(signature); }
+  );
+  assert.deepEqual(order, [sent, 'sent']);
+  let sends = 0;
+  const count = connection({ sendRawTransaction: async () => { sends += 1; } });
+  await assert.rejects(sendAndSettle(count, transfer(), signer, async () => { throw new Error('db down'); }), certainFailure);
+  assert.equal(sends, 0, 'not sent if it could not be stored');
+});
+
+test('"already processed" is checked on chain, not taken as a failure', async () => {
+  const repeated = async () => {
+    throw new SendTransactionError({ action: 'simulate', signature: '', transactionMessage: 'This transaction has already been processed' });
+  };
+  assert.ok(await run({ sendRawTransaction: repeated }));
+  await assert.rejects(run({ sendRawTransaction: repeated, confirmTransaction: timeout }), (error) => error instanceof UnknownOutcomeError);
+});
+
+test('equal transfers for different listings are different transactions', async () => {
+  const blockhash = Keypair.generate().publicKey.toBase58();
+  const same = connection({ getLatestBlockhash: async () => ({ blockhash, lastValidBlockHeight: 1 }) });
+  const send = (id) => sendAndSettle(same, transfer().add(memoInstruction(id)), signer);
+  assert.notEqual(await send('listing-1'), await send('listing-2'));
 });
