@@ -88,7 +88,7 @@ router.post('/verify', async (req, res) => {
           lastLogin: new Date(),
         },
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!consumed) {

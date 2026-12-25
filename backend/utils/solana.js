@@ -1,4 +1,4 @@
-import { PublicKey, Transaction, sendAndConfirmTransaction } from '@solana/web3.js';
+import { PublicKey, Transaction, TransactionInstruction } from '@solana/web3.js';
 import {
   getAssociatedTokenAddress,
   createAssociatedTokenAccountInstruction,
@@ -8,6 +8,7 @@ import {
   getMint,
 } from '@solana/spl-token';
 import { getSolanaConnection, getAuthorityKeypair } from '../config/solana.js';
+import { sendAndSettle } from './send.js';
 
 export const getOrCreateAssociatedTokenAccount = async (mint, owner) => {
   const connection = getSolanaConnection();
@@ -84,17 +85,19 @@ export const mintTokensToPlayer = async (mintAddress, playerAddress, amount) => 
     )
   );
   
-  const signature = await sendAndConfirmTransaction(
-    connection,
-    transaction,
-    [authority]
-  );
-  
-  return signature;
+  return sendAndSettle(connection, transaction, authority);
 };
 
+const MEMO_PROGRAM_ID = new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
+
+// Two transfers with the same contents and blockhash are one transaction on chain, so only one of
+// them would happen. The memo makes each one unique, and shows which listing it belongs to.
+export const memoInstruction = (text) =>
+  new TransactionInstruction({ keys: [], programId: MEMO_PROGRAM_ID, data: Buffer.from(String(text), 'utf8') });
+
 // Send tokens out of the escrow account (owned by the authority) to `recipientAddress`.
-export const transferFromEscrow = async (mintAddress, recipientAddress, amount) => {
+// `listingId` goes into the memo; `onSigned` is described in send.js.
+export const transferFromEscrow = async (mintAddress, recipientAddress, amount, { listingId, onSigned }) => {
   const connection = getSolanaConnection();
   const authority = getAuthorityKeypair();
   const mint = new PublicKey(mintAddress);
@@ -122,14 +125,12 @@ export const transferFromEscrow = async (mintAddress, recipientAddress, amount) 
       recipientAta,
       authority.publicKey,
       BigInt(amount) * 10n ** 9n
-    )
+    ),
+    memoInstruction(listingId)
   );
 
-  return sendAndConfirmTransaction(connection, transaction, [authority]);
+  return sendAndSettle(connection, transaction, authority, onSigned);
 };
-
-// Kept for older imports.
-export const transferFromEscrowToBuyer = transferFromEscrow;
 
 // Fetch a confirmed transaction in parsed form, or null if it is not found.
 export const getParsedTransaction = async (signature) => {
@@ -165,7 +166,10 @@ export const getEscrowInfoForMint = async (mintAddress) => {
   };
 };
 
+// Strings only: PublicKey also accepts numbers, arrays and some objects, which created junk
+// users or server errors when sent in a request body.
 export const isValidSolanaAddress = (address) => {
+  if (typeof address !== 'string') return false;
   try {
     new PublicKey(address);
     return true;

@@ -14,14 +14,14 @@ Priorities:
 
 ## 1. Set up the project so people can work on it (P0)
 
-- [ ] **Put the project in git.** There is no version control today; the only history is zip files and dated folders on a USB drive.
+- [x] **Put the project in git.** Done: this repository. The steps below were the plan.
   - `git init`, then commit the current state as the baseline.
   - Add a Godot `.gitignore` (`.godot/`, `*.tmp`, `export/`, `.DS_Store`, `._*`).
   - Track large binaries with **Git LFS**: `*.wav`, `*.ogg`, `*.png`, `*.psd`, `*.zip`.
   - Push to a private GitHub or GitLab repository.
 - [ ] **Pick one source of truth.** Archive the old copies outside the working folder: `MONSTER-COCKtail-FINAL`, `Monster-Cocktails-Main`, the zips, `../_unused_moved_out_2026-12-06/` and the backup tarball. Work moves forward from this folder only.
 - [ ] **Delete the macOS `._*` files** (15 in the project) and stop them coming back. They appear because the project lives on an exFAT USB drive. Move the project to the internal disk, or run `dot_clean` before committing.
-- [ ] **Write a `README.md`:**
+- [x] **Write a `README.md`** (in the repository root; details in `docs/`):
   - Godot version (4.7, GL Compatibility).
   - How to run the game and how to export it.
   - The scene flow: menu → café → search → hunt → converter.
@@ -74,8 +74,8 @@ Priorities:
   - Touch controls, multi-touch (run + fire at once), audio unlock, resizing.
   - The Phantom flow on mobile, which goes through the Phantom in-app browser.
 - [ ] **Screen layouts.** The game is built for 1920×1080 with `viewport` stretch. Check 4:3, 19.5:9 phones and the notch area. The currency display and the cocktail list overlap at the top right of the converter.
-- [ ] **Silence the console in release builds.** There are about 375 `print()` calls left. Wrap them in a small `Log` helper that only prints in debug builds, or turn stdout off for release.
-- [ ] **Set the version** in `project.godot` (still `1.2`), and show it in game. The café already shows "ver 1.2".
+- [ ] **Silence the console in release builds.** There are about 185 `print()` calls left. Wrap them in a small `Log` helper that only prints in debug builds, or turn stdout off for release.
+- [x] **Set the version** in `project.godot` and show it in game. The café label (`selling-spot.tscn`) is separate: change both.
 
 ## 5. Saving and data (P1)
 

@@ -23,7 +23,7 @@ router.post('/hunt/start', huntLimiter, authenticateToken, async (req, res) => {
     const user = await User.findByIdAndUpdate(
       req.user.userId,
       { $set: { activeHuntId: huntId, activeHuntStartedAt: new Date() } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
@@ -54,7 +54,7 @@ router.post('/hunt/finish', huntLimiter, authenticateToken, async (req, res) => 
     const user = await User.findOneAndUpdate(
       { _id: req.user.userId, activeHuntId: huntId, activeHuntStartedAt: { $lte: latestStart } },
       { $set: { activeHuntId: null, activeHuntStartedAt: null } },
-      { new: false }
+      { returnDocument: 'before' }
     );
 
     if (!user) {
@@ -131,7 +131,7 @@ router.put('/save', saveLimiter, authenticateToken, async (req, res) => {
     const updated = await User.findOneAndUpdate(
       { _id: req.user.userId, cloudSaveAt: { $not: { $gte: checked.savedAt } } },
       { $set: { cloudSave: checked.save, cloudSaveAt: checked.savedAt } },
-      { new: true }
+      { returnDocument: 'after' }
     ).select('cloudSaveAt');
     if (!updated) {
       const user = await User.findById(req.user.userId).select('cloudSaveAt');

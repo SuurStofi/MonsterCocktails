@@ -2,6 +2,7 @@ import express from 'express';
 import rateLimit from 'express-rate-limit';
 import { getTokenMints } from '../config/solana.js';
 import { getTokenBalance, isValidSolanaAddress, mintTokensToPlayer } from '../utils/solana.js';
+import { UnknownOutcomeError } from '../utils/send.js';
 import { authenticateToken } from '../middleware/auth.js';
 import User from '../models/User.js';
 import { RULES, MONSTERS_PER_TOKEN, normalizeTokenType, utcDay } from '../config/rules.js';
@@ -54,6 +55,7 @@ router.get('/balance/:walletAddress', async (req, res) => {
 // - at most RULES.MINT_DAILY_CAP mints per wallet per UTC day,
 // - at least RULES.MINT_COOLDOWN_SECONDS between mints.
 // Credits and counters are reserved atomically before the transaction and refunded if it fails.
+// If the result is unknown nothing is refunded, because the cocktail may have been minted.
 router.post('/mint', mintLimiter, authenticateToken, async (req, res) => {
   const tokenType = normalizeTokenType(req.body?.tokenType);
   if (!tokenType) {
@@ -89,7 +91,7 @@ router.post('/mint', mintLimiter, authenticateToken, async (req, res) => {
         $or: [{ lastMintAt: null }, { lastMintAt: { $lte: cooldownCutoff } }],
       },
       { $inc: { mintsToday: 1, monsterCredits: -cost }, $set: { lastMintAt: now } },
-      { new: false }
+      { returnDocument: 'before' }
     );
 
     if (!reserved) {
@@ -109,7 +111,10 @@ router.post('/mint', mintLimiter, authenticateToken, async (req, res) => {
 
     console.log(`🪙 Minting ${tokenType} to ${walletAddress}`);
     const signature = await mintTokensToPlayer(mintAddress.toString(), walletAddress, 1);
-    await User.updateOne({ _id: userId }, { $inc: { totalTokensMinted: 1 } });
+    // The token exists now: a database error in this counter must not give the credits back.
+    await User.updateOne({ _id: userId }, { $inc: { totalTokensMinted: 1 } }).catch((counterError) =>
+      console.error('Mint counter update failed:', counterError)
+    );
     console.log(`Mint successful: ${tokenType} to ${walletAddress}, signature: ${signature}`);
 
     res.json({
@@ -123,12 +128,19 @@ router.post('/mint', mintLimiter, authenticateToken, async (req, res) => {
   } catch (error) {
     console.error('❌ Mint error:', error.message);
 
-    if (reserved) {
+    if (reserved && !(error instanceof UnknownOutcomeError)) {
       // Give back what was reserved, so a failed transaction costs the player nothing.
       await User.updateOne(
         { _id: userId },
         { $inc: { mintsToday: -1, monsterCredits: cost }, $set: { lastMintAt: reserved.lastMintAt } }
       ).catch((refundError) => console.error('Mint refund failed:', refundError));
+    }
+
+    if (error instanceof UnknownOutcomeError) {
+      return res.status(502).json({
+        error: 'The mint was sent but not confirmed yet. Check your wallet before trying again.',
+        signature: error.signature,
+      });
     }
 
     if (error.message.includes('mint authority')) {

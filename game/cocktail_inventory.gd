@@ -15,6 +15,7 @@ var cocktail_items = {}
 
 # Cocktail menu popup
 var cocktail_menu: Control = null
+var menu_layer: CanvasLayer = null
 
 func _ready():
 	# Position in top-right corner (moved more left to fit buttons)
@@ -106,8 +107,12 @@ func _create_cocktail_menu():
 		print("✅ Menu script loaded successfully!")
 		cocktail_menu = Control.new()  # Changed from Node to Control
 		cocktail_menu.set_script(menu_script)
+		# Its own layer, above the chamber controls (layer 5)
+		menu_layer = CanvasLayer.new()
+		menu_layer.layer = 30
+		menu_layer.add_child(cocktail_menu)
 		# Deferred: root is still adding the scene during _ready, a direct add_child fails
-		get_tree().root.add_child.call_deferred(cocktail_menu)
+		get_tree().root.add_child.call_deferred(menu_layer)
 		cocktail_menu.action_confirmed.connect(_on_menu_action_confirmed)
 		print("✅ Cocktail menu created and added to scene tree")
 	else:
@@ -116,8 +121,8 @@ func _create_cocktail_menu():
 
 func _exit_tree():
 	# The menu lives under root, so free it with this scene
-	if is_instance_valid(cocktail_menu):
-		cocktail_menu.queue_free()
+	if is_instance_valid(menu_layer):
+		menu_layer.queue_free()
 
 func _on_cocktail_item_clicked(cocktail_name: String):
 	print("🖱️ Cocktail clicked in inventory manager: ", cocktail_name)
@@ -139,18 +144,6 @@ func _on_menu_action_confirmed(cocktail_name: String, action: String):
 					cocktail_menu._close_menu()
 			else:
 				print("❌ Failed to sell ", cocktail_name)
-				if cocktail_menu:
-					cocktail_menu._hide_loading()
-				
-		"use":
-			var success = GlobalInventory.use_cocktail(cocktail_name)
-			if success:
-				print("✅ Used ", cocktail_name, " in game!")
-				if cocktail_menu:
-					cocktail_menu._hide_loading()
-					cocktail_menu._close_menu()
-			else:
-				print("❌ Failed to use ", cocktail_name)
 				if cocktail_menu:
 					cocktail_menu._hide_loading()
 

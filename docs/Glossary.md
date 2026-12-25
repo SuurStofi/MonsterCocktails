@@ -16,8 +16,6 @@ HUD — Heads-Up Display. Overlay UI that shows game info (e.g., coin count) alw
 
 Input Map — Godot’s configuration mapping physical inputs (keys, buttons, axes) to named actions.
 
-JS Bridge — JavaScript interface exposed in web exports to interact with browser APIs or wallet extensions (used by `WalletManager`).
-
 PackedScene — A saved scene resource that can be instanced at runtime (e.g., `Chamber.tscn`).
 
 RPC — Remote Procedure Call. A method invoked across the network (e.g., `rpc_id(1, "receive_join_data", data)` in GodotTogether).

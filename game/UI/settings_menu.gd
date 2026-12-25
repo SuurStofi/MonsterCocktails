@@ -51,7 +51,9 @@ var _rotate_layer: CanvasLayer = null
 
 func _check_orientation() -> void:
 	var size := DisplayServer.window_get_size()
-	var portrait := size.y > size.x * 1.1
+	_set_portrait(size.y > size.x * 1.1)
+
+func _set_portrait(portrait: bool) -> void:
 	if portrait and _rotate_layer == null:
 		_rotate_layer = CanvasLayer.new()
 		_rotate_layer.layer = 120
@@ -68,12 +70,11 @@ func _check_orientation() -> void:
 		UiStyle.style_label(label, 90)
 		_rotate_layer.add_child(label)
 		add_child(_rotate_layer)
-		get_tree().paused = true
+		Globals.hold_pause(_rotate_layer)
 	elif not portrait and _rotate_layer != null:
+		Globals.release_pause(_rotate_layer)
 		_rotate_layer.queue_free()
 		_rotate_layer = null
-		if not is_open():
-			get_tree().paused = false
 
 # --- audio ---------------------------------------------------------------
 
@@ -286,11 +287,11 @@ func open() -> void:
 	_main_box.visible = true
 	_confirm_box.visible = false
 	_panel_root.visible = true
-	get_tree().paused = true
+	Globals.hold_pause(self)
 
 func close() -> void:
 	_panel_root.visible = false
-	get_tree().paused = false
+	Globals.release_pause(self)
 
 func is_open() -> bool:
 	return _panel_root != null and _panel_root.visible

@@ -345,6 +345,7 @@ const MarketplaceApp = () => {
       return;
     }
 
+    let paymentSignature = '';
     try {
       setLoading(true);
       setError('');
@@ -369,6 +370,7 @@ const MarketplaceApp = () => {
         preflightCommitment: 'confirmed',
       });
       
+      paymentSignature = signature;
       await connection.confirmTransaction({ signature, blockhash, lastValidBlockHeight }, 'confirmed');
       
       await marketplaceAPI.confirmPurchase(listing._id, signature);
@@ -391,6 +393,10 @@ const MarketplaceApp = () => {
         errorMessage = 'Transaction was cancelled';
       } else if (error.toString().includes('insufficient funds')) {
         errorMessage = 'Insufficient SOL balance';
+      }
+      // The SOL may already be with the seller: support needs this to help.
+      if (paymentSignature) {
+        errorMessage += `\n\nYour payment signature: ${paymentSignature}`;
       }
       
       setError(errorMessage);

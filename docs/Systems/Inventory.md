@@ -3,11 +3,11 @@
 Scope
 - Game-side inventory of monsters, cocktails, and coins managed by the autoload `GlobalInventory` (res://global_inventory.gd)
 - Consumed by scenes (Gameplay, Converter, Selling Spot) and HUD (CurrencyDisplay)
-- Optionally synchronized from blockchain token balances via `UserManager.fetch_token_balances()`
+- Saved to `user://inventory_save.json` on every change
 
 Responsibilities
 - Maintain counts for monsters and cocktails
-- Maintain coin and SOL balances
+- Maintain the coin balance, shop upgrades and the daily streak
 - Expose price tables for selling and crafting
 - Emit signals for UI and logic to react
 
@@ -15,15 +15,15 @@ Key script: res://global_inventory.gd
 - Data
   - `monsters: Dictionary` → Blue, Purple, Violet, Orange Monster
   - `cocktails: Dictionary` → Basic Juice, Double Mix, Triple Blast
-  - `coins: int`, `solana: float`
+  - `coins: int`, `upgrades: Dictionary`, `total_wins: int`, `streak: int`
   - `cocktail_prices` and `monster_prices`
 - Signals
   - `monster_added(name, new_count)` / `monster_removed(name, new_count)`
   - `cocktail_added(name, new_count)` / `cocktail_removed(name, new_count)`
-  - `coins_changed(new_amount)` / `solana_changed(new_amount)`
+  - `coins_changed(new_amount)` / `upgrades_changed`
 - Typical interactions
   - Gameplay scene calls `add_monster(monster_name)` when a monster is captured.
-  - Converter calls `transfer_monster_to_converter()` and `process_cocktail()` to craft drinks.
+  - Converter calls `transfer_monster_to_converter()` and `collect_cocktail()` to craft drinks.
   - Selling spot calls `add_coins()` when items are sold.
   - Currency HUD listens to `coins_changed` to update the coin display.
 
@@ -41,8 +41,8 @@ sequenceDiagram
     Inv-->>Conv: bool (success/fail)
     Conv->>Conv: processing_time elapses
     Conv-->>Game: cocktail_ready("Basic Juice", 10)
-    Game->>Inv: process_cocktail("Basic Juice")
-    Inv-->>HUD: coins_changed(new_amount)
+    Game->>Inv: collect_cocktail("Basic Juice")
+    Inv-->>Game: cocktail_added(name, count)
 ```
 
 Data model
@@ -52,7 +52,7 @@ class GlobalInventory {
   +Dictionary monsters
   +Dictionary cocktails
   +int coins
-  +float solana
+  +Dictionary upgrades
   +Dictionary cocktail_prices
   +Dictionary monster_prices
   +add_monster(name)
@@ -61,9 +61,10 @@ class GlobalInventory {
   +get_all_monsters() Dictionary
   +get_total_monsters() int
   +transfer_monster_to_converter(name) bool
-  +process_cocktail(name) bool
+  +collect_cocktail(name) bool
   +add_coins(amount)
-  +spend_coins(amount) bool
+  +remove_coins(amount) bool
+  +buy_upgrade(key) bool
 }
 ```
 
@@ -73,6 +74,4 @@ Best practices
 - For UI, subscribe to signals instead of polling.
 
 Extending the system
-- Add persistence by saving `monsters`, `cocktails`, and `coins` to `user://savegame.tres`.
-- Map blockchain tokens to cocktails and update counts in `UserManager.sync_inventory_from_tokens()`.
 - Add rarity tiers impacting `monster_prices` and converter `processing_time`.

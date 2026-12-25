@@ -16,7 +16,8 @@ var loading_label: Label = null
 
 func _ready():
 	# Make it fullscreen overlay
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# (offsets too: the anchors alone keep the size it had before, which is zero)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 	
@@ -101,14 +102,6 @@ func _build_main_menu():
 	sell_coins_btn.pressed.connect(func(): _show_confirmation("sell_coins"))
 	menu_container.add_child(sell_coins_btn)
 	
-	# Use in game button
-	var use_btn = Button.new()
-	use_btn.text = "Use in Game"
-	use_btn.custom_minimum_size = Vector2(520, 80)
-	UiStyle.style_button(use_btn, true, 32)
-	use_btn.pressed.connect(func(): _show_confirmation("use"))
-	menu_container.add_child(use_btn)
-	
 	# Spacer
 	var spacer2 = Control.new()
 	spacer2.custom_minimum_size = Vector2(0, 20)
@@ -175,10 +168,6 @@ func show_menu(cocktail: String):
 	cocktail_name = cocktail
 	_show_main_menu()
 	visible = true
-	
-	# Center panel
-	var viewport_size = get_viewport_rect().size
-	panel.position = (viewport_size - panel.size) / 2
 
 func _show_main_menu():
 	menu_container.visible = true
@@ -197,9 +186,6 @@ func _show_confirmation(action: String):
 			var price = GlobalInventory.cocktail_prices.get(cocktail_name, 0)
 			message.text = "Sell " + cocktail_name + " for coins?"
 			price_label.text = "You will receive: " + str(price) + " coins"
-		"use":
-			message.text = "Use " + cocktail_name + " in game?"
-			price_label.text = "This will consume the cocktail"
 
 func _confirm_action():
 	# Emit the action to parent

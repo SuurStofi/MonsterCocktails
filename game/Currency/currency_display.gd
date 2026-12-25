@@ -28,7 +28,6 @@ func _check_and_update_visibility():
 	
 	# Check if should hide
 	if _should_hide():
-		print("⚠️ Hiding currency display on this scene")
 		visible = false
 		return
 	
@@ -93,7 +92,6 @@ func _should_hide() -> bool:
 	
 	for hide_scene in hide_scenes:
 		if scene_path == hide_scene:
-			print("🚫 Hiding currency on: ", scene_path)
 			return true
 	
 	return false

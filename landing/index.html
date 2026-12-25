@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Monster Cocktail - Play-to-Earn Game on Solana</title>
+    <title>Monster Cocktail - Catch Monsters, Create Cocktails</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
@@ -44,23 +44,23 @@
     <header class="container mx-auto px-4 py-6">
         <div class="flex justify-between items-center">
             <div class="flex items-center">
-                <img src="logo.png" alt="Monster Cocktail" class="w-20 h-20 mr-4">
-                <div class="text-3xl font-bold gradient-bg">Monster Cocktail</div>
+                <img src="logo.png" alt="Monster Cocktail" class="w-12 h-12 mr-2 md:w-20 md:h-20 md:mr-4">
+                <div class="text-xl md:text-3xl font-bold gradient-bg">Monster Cocktail</div>
             </div>
             <div class="flex items-center space-x-4">
                 <nav class="hidden md:flex space-x-8">
                     <a href="#features" class="nav-link hover:text-purple-400 transition-colors" data-key="nav-features">Features</a>
                     <a href="#how-it-works" class="nav-link hover:text-purple-400 transition-colors" data-key="nav-how">How It Works</a>
-                    <a href="#tokens" class="nav-link hover:text-purple-400 transition-colors" data-key="nav-tokens">Tokens</a>
+                    <a href="#cocktails" class="nav-link hover:text-purple-400 transition-colors" data-key="nav-tokens">Cocktails</a>
                     <a href="#about" class="nav-link hover:text-purple-400 transition-colors" data-key="nav-about">About</a>
                 </nav>
                 <div class="flex items-center gap-2 px-3 py-1 bg-gray-800 rounded-md">
                     <button onclick="changeLanguage('en')" class="lang-btn active text-sm px-2 py-1 rounded transition-colors lang-active">EN</button>
                     <span class="text-gray-500">/</span>
-                    <button onclick="changeLanguage('ua')" class="lang-btn text-sm px-2 py-1 rounded transition-colors hover:text-purple-400">UA</button>
+                    <button onclick="changeLanguage('uk')" class="lang-btn text-sm px-2 py-1 rounded transition-colors hover:text-purple-400">UA</button>
                 </div>
             </div>
-            <button class="md:hidden focus:outline-none">
+            <button id="menu-button" aria-label="Menu" class="md:hidden focus:outline-none">
                 <i class="fas fa-bars text-2xl"></i>
             </button>
         </div>
@@ -70,19 +70,11 @@
     <section class="py-20 px-4">
         <div class="container mx-auto text-center">
             <h1 class="text-5xl md:text-6xl font-bold mb-6"><span data-key="hero-catch">Catch Monsters</span>, <span class="gradient-bg" data-key="hero-create">Create Cocktails</span></h1>
-            <p class="text-xl md:text-2xl text-gray-300 mb-10 max-w-3xl mx-auto" data-key="hero-desc">
-                Play Monster Cocktail - an exciting game on Solana! Catch monsters, create powerful cocktails from them 
-                for boosts or sell them to other players for SOL!
-            </p>
+            <p class="text-xl md:text-2xl text-gray-300 mb-10 max-w-3xl mx-auto" data-key="hero-desc">A hand-drawn monster hunt that runs in your browser. Catch monsters with a hook, turn them into cocktails and serve them at your own café. Free, with no account or wallet.</p>
             <div class="flex flex-col sm:flex-row gap-6 justify-center">
                 <a href="https://app.monster-cocktail.com" target="_blank">
                     <button class="gradient-button text-white font-bold px-8 py-4 rounded-lg hover:opacity-90 transition-opacity w-full sm:w-auto" data-key="btn-play-now">
                         🎮 Play Now
-                    </button>
-                </a>
-                <a href="https://marketplace.monster-cocktail.com" target="_blank">
-                    <button class="bg-gray-800 text-white font-bold px-8 py-4 rounded-lg hover:bg-gray-700 transition-colors w-full sm:w-auto border border-gray-600" data-key="btn-marketplace">
-                        🛒 Marketplace
                     </button>
                 </a>
             </div>
@@ -93,42 +85,42 @@
         </div>
     </section>
 
-    <!-- Tokens Section -->
-    <section id="tokens" class="py-20 px-4 bg-gray-800">
+    <!-- Cocktails Section -->
+    <section id="cocktails" class="py-20 px-4 bg-gray-800">
         <div class="container mx-auto">
-            <h2 class="text-4xl font-bold text-center mb-16" data-key="tokens-title">Our Cocktail Tokens</h2>
+            <h2 class="text-4xl font-bold text-center mb-16" data-key="tokens-title">Three Cocktails to Mix</h2>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
                 <div class="bg-gray-900 p-8 rounded-xl cocktail-shadow float-animation">
                     <div class="text-center mb-4">
-                        <img src="apple_cocktail.png" alt="Apple Juice" class="w-32 h-32 mx-auto object-contain">
+                        <img src="apple_cocktail.png" alt="Basic Juice" class="w-32 h-32 mx-auto object-contain">
                     </div>
-                    <h3 class="text-2xl font-bold mb-4 text-center">Apple Juice</h3>
-                    <p class="text-gray-300 text-center" data-key="tokens-apple">Adds speed for faster movement across the location. Perfect for quick monster catching!</p>
+                    <h3 class="text-2xl font-bold mb-4 text-center">Basic Juice</h3>
+                    <p class="text-gray-300 text-center" data-key="tokens-apple">One monster in the converter is enough. A quick drink that sells for 10 coins.</p>
                     <div class="mt-4 text-center">
-                        <span class="inline-block bg-purple-600 px-3 py-1 rounded-full text-sm">⚡ Speed</span>
+                        <span class="inline-block bg-purple-600 px-3 py-1 rounded-full text-sm" data-key="pill-1">👾 1 monster</span>
                     </div>
                 </div>
 
                 <div class="bg-gray-900 p-8 rounded-xl cocktail-shadow float-animation" style="animation-delay: 0.5s">
                     <div class="text-center mb-4">
-                        <img src="orange_cocktail.png" alt="Orange Juice" class="w-32 h-32 mx-auto object-contain">
+                        <img src="orange_cocktail.png" alt="Double Mix" class="w-32 h-32 mx-auto object-contain">
                     </div>
-                    <h3 class="text-2xl font-bold mb-4 text-center">Orange Juice</h3>
-                    <p class="text-gray-300 text-center" data-key="tokens-orange">Increases jump height to reach hard-to-access places and monsters.</p>
+                    <h3 class="text-2xl font-bold mb-4 text-center">Double Mix</h3>
+                    <p class="text-gray-300 text-center" data-key="tokens-orange">Two monsters make a stronger mix. It sells for 25 coins.</p>
                     <div class="mt-4 text-center">
-                        <span class="inline-block bg-orange-600 px-3 py-1 rounded-full text-sm">🚀 High Jump</span>
+                        <span class="inline-block bg-yellow-600 px-3 py-1 rounded-full text-sm" data-key="pill-2">👾 2 monsters</span>
                     </div>
                 </div>
 
                 <div class="bg-gray-900 p-8 rounded-xl cocktail-shadow float-animation" style="animation-delay: 1s">
                     <div class="text-center mb-4">
-                        <img src="grape_cocktail.png" alt="Grape Soda" class="w-32 h-32 mx-auto object-contain">
+                        <img src="grape_cocktail.png" alt="Triple Blast" class="w-32 h-32 mx-auto object-contain">
                     </div>
-                    <h3 class="text-2xl font-bold mb-4 text-center">Grape Soda</h3>
-                    <p class="text-gray-300 text-center" data-key="tokens-grape">Increases the number of monsters on the location. More monsters = more ingredients!</p>
+                    <h3 class="text-2xl font-bold mb-4 text-center">Triple Blast</h3>
+                    <p class="text-gray-300 text-center" data-key="tokens-grape">Three monsters, the best drink on the menu. It sells for 50 coins.</p>
                     <div class="mt-4 text-center">
-                        <span class="inline-block bg-blue-600 px-3 py-1 rounded-full text-sm">👾 More Monsters</span>
+                        <span class="inline-block bg-blue-600 px-3 py-1 rounded-full text-sm" data-key="pill-3">👾 3 monsters</span>
                     </div>
                 </div>
             </div>
@@ -145,24 +137,24 @@
                     <div class="text-purple-400 text-4xl mb-4">
                         <i class="fas fa-gamepad"></i>
                     </div>
-                    <h3 class="text-2xl font-bold mb-4" data-key="features-p2e-title">Play-to-Earn</h3>
-                    <p class="text-gray-300" data-key="features-p2e">Catch monsters, create cocktails and earn SOL by selling them on the marketplace!</p>
+                    <h3 class="text-2xl font-bold mb-4" data-key="features-p2e-title">Three Hunting Zones</h3>
+                    <p class="text-gray-300" data-key="features-p2e">Start in Dusty Flats, then unlock Cactus Canyon and Bone Valley. The harder the zone, the bigger the win bonus.</p>
                 </div>
 
                 <div class="bg-gray-900 p-8 rounded-xl cocktail-shadow">
                     <div class="text-purple-400 text-4xl mb-4">
                         <i class="fas fa-shield-alt"></i>
                     </div>
-                    <h3 class="text-2xl font-bold mb-4" data-key="features-secure-title">Secure</h3>
-                    <p class="text-gray-300" data-key="features-secure">Tokens are stored on Solana blockchain. Guaranteed security of your assets.</p>
+                    <h3 class="text-2xl font-bold mb-4" data-key="features-secure-title">No Sign-up</h3>
+                    <p class="text-gray-300" data-key="features-secure">No account, no wallet, no payments. Your progress is saved on your own device.</p>
                 </div>
 
                 <div class="bg-gray-900 p-8 rounded-xl cocktail-shadow">
                     <div class="text-purple-400 text-4xl mb-4">
                         <i class="fas fa-chart-line"></i>
                     </div>
-                    <h3 class="text-2xl font-bold mb-4" data-key="features-econ-title">Economy</h3>
-                    <p class="text-gray-300" data-key="features-econ">Full marketplace for trading cocktails for SOL. Trade and earn!</p>
+                    <h3 class="text-2xl font-bold mb-4" data-key="features-econ-title">Café and Shop</h3>
+                    <p class="text-gray-300" data-key="features-econ">Monster customers pay extra for the cocktail they want. Spend the coins on a longer rope, a faster hook and a quicker converter.</p>
                 </div>
             </div>
         </div>
@@ -192,7 +184,7 @@
                             </div>
                             <div>
                                 <h3 class="text-2xl font-bold mb-2" data-key="how-step2-title">Create Cocktails</h3>
-                                <p class="text-gray-300" data-key="how-step2">Use captured ingredients to create powerful boost cocktails.</p>
+                                <p class="text-gray-300" data-key="how-step2">Put one, two or three monsters into the converter to make a cocktail.</p>
                             </div>
                         </div>
 
@@ -201,8 +193,8 @@
                                 3
                             </div>
                             <div>
-                                <h3 class="text-2xl font-bold mb-2" data-key="how-step3-title">Sell or Use</h3>
-                                <p class="text-gray-300" data-key="how-step3">Activate cocktails for boosts or sell them to other players for SOL on the marketplace!</p>
+                                <h3 class="text-2xl font-bold mb-2" data-key="how-step3-title">Serve and Upgrade</h3>
+                                <p class="text-gray-300" data-key="how-step3">Sell cocktails to the customers at your café and buy upgrades for the next hunt.</p>
                             </div>
                         </div>
                     </div>
@@ -223,19 +215,13 @@
             <div class="flex flex-col md:flex-row items-center gap-16">
                 <div class="md:w-1/2">
                     <h2 class="text-4xl font-bold mb-6" data-key="about-title">About The Project</h2>
-                    <p class="text-xl text-gray-300 mb-6" data-key="about-subtitle">
-                        Monster Cocktail is an exciting game on Solana with a full economy!
-                    </p>
-                    <p class="text-gray-300 mb-8" data-key="about-desc">
-                        Catch zombies, collect ingredients and create powerful cocktails! Use them for boosts 
-                        in the game or sell them on the marketplace to other players for SOL. Each cocktail is a unique token 
-                        on Solana blockchain with active trading and in-game use capabilities.
-                    </p>
+                    <p class="text-xl text-gray-300 mb-6" data-key="about-subtitle">Monster Cocktail is a free hand-drawn game about hunting monsters and running a café.</p>
+                    <p class="text-gray-300 mb-8" data-key="about-desc">Send the drone to find a hunting zone, catch monsters with your hook and mix them into cocktails. Win every day to build a streak bonus of up to 70 coins.</p>
                     <div class="flex flex-wrap gap-4">
-                        <div class="bg-gray-800 px-4 py-2 rounded-full text-sm">🎮 Play-to-Earn</div>
-                        <div class="bg-gray-800 px-4 py-2 rounded-full text-sm">💰 NFT Tokens</div>
-                        <div class="bg-gray-800 px-4 py-2 rounded-full text-sm">📈 Marketplace</div>
-                        <div class="bg-gray-800 px-4 py-2 rounded-full text-sm">⚡ Solana</div>
+                        <div class="bg-gray-800 px-4 py-2 rounded-full text-sm" data-key="tag-1">🎮 Free to play</div>
+                        <div class="bg-gray-800 px-4 py-2 rounded-full text-sm" data-key="tag-2">🎨 Hand-drawn</div>
+                        <div class="bg-gray-800 px-4 py-2 rounded-full text-sm" data-key="tag-3">🌐 In the browser</div>
+                        <div class="bg-gray-800 px-4 py-2 rounded-full text-sm" data-key="tag-4">💾 Saves on your device</div>
                     </div>
                 </div>
 
@@ -245,32 +231,32 @@
                             <div class="text-purple-400 text-3xl mb-3">
                                 <i class="fas fa-code"></i>
                             </div>
-                            <h3 class="text-xl font-bold mb-2" data-key="about-spl-title">SPL Tokens</h3>
-                            <p class="text-sm text-gray-300" data-key="about-spl">Standard Solana tokens</p>
+                            <h3 class="text-xl font-bold mb-2" data-key="about-spl-title">Four Monsters</h3>
+                            <p class="text-sm text-gray-300" data-key="about-spl">Each one moves differently</p>
                         </div>
 
                         <div class="bg-gray-800 p-6 rounded-xl cocktail-shadow">
                             <div class="text-purple-400 text-3xl mb-3">
                                 <i class="fas fa-lock"></i>
                             </div>
-                            <h3 class="text-xl font-bold mb-2" data-key="about-escrow-title">Escrow System</h3>
-                            <p class="text-sm text-gray-300" data-key="about-escrow">Secure storage</p>
+                            <h3 class="text-xl font-bold mb-2" data-key="about-escrow-title">Private</h3>
+                            <p class="text-sm text-gray-300" data-key="about-escrow">The game sends no data anywhere</p>
                         </div>
 
                         <div class="bg-gray-800 p-6 rounded-xl cocktail-shadow">
                             <div class="text-purple-400 text-3xl mb-3">
                                 <i class="fas fa-chart-line"></i>
                             </div>
-                            <h3 class="text-xl font-bold mb-2" data-key="about-market-title">Real-time Market</h3>
-                            <p class="text-sm text-gray-300" data-key="about-market">Live prices</p>
+                            <h3 class="text-xl font-bold mb-2" data-key="about-market-title">Daily Streak</h3>
+                            <p class="text-sm text-gray-300" data-key="about-market">Bonus coins for your first win each day</p>
                         </div>
 
                         <div class="bg-gray-800 p-6 rounded-xl cocktail-shadow">
                             <div class="text-purple-400 text-3xl mb-3">
                                 <i class="fas fa-mobile-alt"></i>
                             </div>
-                            <h3 class="text-xl font-bold mb-2" data-key="about-mobile-title">Mobile Friendly</h3>
-                            <p class="text-sm text-gray-300" data-key="about-mobile">Works on all devices</p>
+                            <h3 class="text-xl font-bold mb-2" data-key="about-mobile-title">Touch Controls</h3>
+                            <p class="text-sm text-gray-300" data-key="about-mobile">Turn your phone sideways to play</p>
                         </div>
                     </div>
                 </div>
@@ -282,24 +268,15 @@
     <section class="py-20 px-4 bg-gray-800">
         <div class="container mx-auto text-center">
             <h2 class="text-4xl font-bold mb-6" data-key="cta-title">Start Playing Now</h2>
-            <p class="text-xl text-gray-300 mb-10 max-w-2xl mx-auto" data-key="cta-desc">
-                Join Monster Cocktail! Catch monsters, create cocktails and earn SOL on the marketplace.
-            </p>
+            <p class="text-xl text-gray-300 mb-10 max-w-2xl mx-auto" data-key="cta-desc">Catch your first monster and open the café.</p>
             <div class="flex flex-col sm:flex-row gap-6 justify-center">
                 <a href="https://app.monster-cocktail.com" target="_blank">
                     <button class="gradient-button text-white font-bold px-8 py-4 rounded-lg hover:opacity-90 transition-opacity w-full sm:w-auto" data-key="btn-start-game">
                         🎮 Start Game
                     </button>
                 </a>
-                <a href="https://marketplace.monster-cocktail.com" target="_blank">
-                    <button class="bg-gray-900 text-white font-bold px-8 py-4 rounded-lg hover:bg-gray-800 transition-colors w-full sm:w-auto border border-gray-700" data-key="btn-marketplace2">
-                        🛒 Marketplace
-                    </button>
-                </a>
             </div>
-            <p class="text-gray-400 mt-6 text-sm" data-key="cta-wallet">
-                Phantom Wallet required to connect to game and marketplace
-            </p>
+            <p class="text-gray-400 mt-6 text-sm" data-key="cta-wallet">Progress is kept in this browser. Clearing site data erases it.</p>
         </div>
     </section>
 
@@ -311,33 +288,22 @@
             <div class="max-w-3xl mx-auto space-y-6">
                 <div class="bg-gray-800 p-6 rounded-xl">
                     <h3 class="text-xl font-bold mb-3" data-key="faq-1-title">How to play Monster Cocktail?</h3>
-                    <p class="text-gray-300" data-key="faq-1-answer">
-                        Connect Phantom Wallet to the game on app.monster-cocktail.com. Catch monsters, collect ingredients 
-                        and create cocktails for boosts or sell them on the marketplace for SOL!
-                    </p>
+                    <p class="text-gray-300" data-key="faq-1-answer">Open the game and tap the drone to find a hunting zone. Catch the monsters with your hook, make cocktails in the converter and sell them at the café.</p>
                 </div>
 
                 <div class="bg-gray-800 p-6 rounded-xl">
-                    <h3 class="text-xl font-bold mb-3" data-key="faq-2-title">What are cocktails and how to use them?</h3>
-                    <p class="text-gray-300" data-key="faq-2-answer">
-                        Cocktails are tokens on Solana that you can use as boosts in the game for 
-                        more efficient monster catching or sell to other players for SOL on the marketplace.
-                    </p>
+                    <h3 class="text-xl font-bold mb-3" data-key="faq-2-title">What are cocktails for?</h3>
+                    <p class="text-gray-300" data-key="faq-2-answer">You sell them for coins. Customers at the café pay 60% more than the usual price for the one they ask for. Coins buy upgrades in the shop.</p>
                 </div>
 
                 <div class="bg-gray-800 p-6 rounded-xl">
-                    <h3 class="text-xl font-bold mb-3" data-key="faq-3-title">Can I earn SOL?</h3>
-                    <p class="text-gray-300" data-key="faq-3-answer">
-                        Yes! Caught monsters allow you to create unique cocktail-tokens that can be sold 
-                        to other players for SOL on the marketplace.
-                    </p>
+                    <h3 class="text-xl font-bold mb-3" data-key="faq-3-title">Can I earn real money or crypto?</h3>
+                    <p class="text-gray-300" data-key="faq-3-answer">No. Coins exist only inside the game and cannot be bought, sold or withdrawn.</p>
                 </div>
 
                 <div class="bg-gray-800 p-6 rounded-xl">
-                    <h3 class="text-xl font-bold mb-3" data-key="faq-4-title">What network does the project use?</h3>
-                    <p class="text-gray-300" data-key="faq-4-answer">
-                        Monster Cocktail runs on Solana Devnet, allowing you to test functionality without real money.
-                    </p>
+                    <h3 class="text-xl font-bold mb-3" data-key="faq-4-title">Where is my progress saved?</h3>
+                    <p class="text-gray-300" data-key="faq-4-answer">On your device only. It does not move to another browser or phone, and clearing the site data erases it.</p>
                 </div>
             </div>
         </div>
@@ -352,13 +318,13 @@
                         <img src="logo.png" alt="Monster Cocktail" class="w-16 h-16 mr-3">
                         <div class="text-2xl font-bold gradient-bg">Monster Cocktail</div>
                     </div>
-                    <p class="text-gray-400 mt-2" data-key="footer-desc">Game + Marketplace on Solana</p>
+                    <p class="text-gray-400 mt-2" data-key="footer-desc">A hand-drawn monster hunt</p>
                 </div>
 
                 <div class="flex flex-wrap gap-8 mb-6 md:mb-0">
                     <a href="#features" class="text-gray-300 hover:text-purple-400 transition-colors" data-key="footer-features">Features</a>
                     <a href="#how-it-works" class="text-gray-300 hover:text-purple-400 transition-colors" data-key="footer-how">How It Works</a>
-                    <a href="#tokens" class="text-gray-300 hover:text-purple-400 transition-colors" data-key="footer-tokens">Tokens</a>
+                    <a href="#cocktails" class="text-gray-300 hover:text-purple-400 transition-colors" data-key="footer-tokens">Cocktails</a>
                     <a href="#about" class="text-gray-300 hover:text-purple-400 transition-colors" data-key="footer-about">About</a>
                 </div>
 
@@ -389,119 +355,129 @@
             en: {
                 'nav-features': 'Features',
                 'nav-how': 'How It Works',
-                'nav-tokens': 'Tokens',
+                'nav-tokens': 'Cocktails',
                 'nav-about': 'About',
                 'hero-catch': 'Catch Monsters',
                 'hero-create': 'Create Cocktails',
-                'hero-desc': 'Play Monster Cocktail - an exciting game on Solana! Catch monsters, create powerful cocktails from them for boosts or sell them to other players for SOL!',
+                'hero-desc': 'A hand-drawn monster hunt that runs in your browser. Catch monsters with a hook, turn them into cocktails and serve them at your own café. Free, with no account or wallet.',
                 'btn-play-now': '🎮 Play Now',
-                'btn-marketplace': '🛒 Marketplace',
-                'tokens-title': 'Our Cocktail Tokens',
-                'tokens-apple': 'Adds speed for faster movement across the location. Perfect for quick monster catching!',
-                'tokens-orange': 'Increases jump height to reach hard-to-access places and monsters.',
-                'tokens-grape': 'Increases the number of monsters on the location. More monsters = more ingredients!',
+                'tokens-title': 'Three Cocktails to Mix',
+                'tokens-apple': 'One monster in the converter is enough. A quick drink that sells for 10 coins.',
+                'tokens-orange': 'Two monsters make a stronger mix. It sells for 25 coins.',
+                'tokens-grape': 'Three monsters, the best drink on the menu. It sells for 50 coins.',
                 'features-title': 'Why Monster Cocktail?',
-                'features-p2e-title': 'Play-to-Earn',
-                'features-p2e': 'Catch monsters, create cocktails and earn SOL by selling them on the marketplace!',
-                'features-secure-title': 'Secure',
-                'features-secure': 'Tokens are stored on Solana blockchain. Guaranteed security of your assets.',
-                'features-econ-title': 'Economy',
-                'features-econ': 'Full marketplace for trading cocktails for SOL. Trade and earn!',
+                'features-p2e-title': 'Three Hunting Zones',
+                'features-p2e': 'Start in Dusty Flats, then unlock Cactus Canyon and Bone Valley. The harder the zone, the bigger the win bonus.',
+                'features-secure-title': 'No Sign-up',
+                'features-secure': 'No account, no wallet, no payments. Your progress is saved on your own device.',
+                'features-econ-title': 'Café and Shop',
+                'features-econ': 'Monster customers pay extra for the cocktail they want. Spend the coins on a longer rope, a faster hook and a quicker converter.',
                 'how-title': 'How It Works',
                 'how-step1-title': 'Catch Monsters',
                 'how-step1': 'Play the game and catch monsters to get ingredients for cocktails.',
                 'how-step2-title': 'Create Cocktails',
-                'how-step2': 'Use captured ingredients to create powerful boost cocktails.',
-                'how-step3-title': 'Sell or Use',
-                'how-step3': 'Activate cocktails for boosts or sell them to other players for SOL on the marketplace!',
+                'how-step2': 'Put one, two or three monsters into the converter to make a cocktail.',
+                'how-step3-title': 'Serve and Upgrade',
+                'how-step3': 'Sell cocktails to the customers at your café and buy upgrades for the next hunt.',
                 'about-title': 'About The Project',
-                'about-subtitle': 'Monster Cocktail is an exciting game on Solana with a full economy!',
-                'about-desc': 'Catch monsters, collect ingredients and create powerful cocktails! Use them for boosts in the game or sell them on the marketplace to other players for SOL. Each cocktail is a unique token on Solana blockchain with active trading and in-game use capabilities.',
-                'about-spl-title': 'SPL Tokens',
-                'about-spl': 'Standard Solana tokens',
-                'about-escrow-title': 'Escrow System',
-                'about-escrow': 'Secure storage',
-                'about-market-title': 'Real-time Market',
-                'about-market': 'Live prices',
-                'about-mobile-title': 'Mobile Friendly',
-                'about-mobile': 'Works on all devices',
+                'about-subtitle': 'Monster Cocktail is a free hand-drawn game about hunting monsters and running a café.',
+                'about-desc': 'Send the drone to find a hunting zone, catch monsters with your hook and mix them into cocktails. Win every day to build a streak bonus of up to 70 coins.',
+                'about-spl-title': 'Four Monsters',
+                'about-spl': 'Each one moves differently',
+                'about-escrow-title': 'Private',
+                'about-escrow': 'The game sends no data anywhere',
+                'about-market-title': 'Daily Streak',
+                'about-market': 'Bonus coins for your first win each day',
+                'about-mobile-title': 'Touch Controls',
+                'about-mobile': 'Turn your phone sideways to play',
                 'cta-title': 'Start Playing Now',
-                'cta-desc': 'Join Monster Cocktail! Catch monsters, create cocktails and earn SOL on the marketplace.',
+                'cta-desc': 'Catch your first monster and open the café.',
                 'btn-start-game': '🎮 Start Game',
-                'btn-marketplace2': '🛒 Marketplace',
-                'cta-wallet': 'Phantom Wallet required to connect to game and marketplace',
+                'cta-wallet': 'Progress is kept in this browser. Clearing site data erases it.',
                 'faq-title': 'Frequently Asked Questions',
                 'faq-1-title': 'How to play Monster Cocktail?',
-                'faq-1-answer': 'Connect Phantom Wallet to the game on app.monster-cocktail.com. Catch monsters, collect ingredients and create cocktails for boosts or sell them on the marketplace for SOL!',
-                'faq-2-title': 'What are cocktails and how to use them?',
-                'faq-2-answer': 'Cocktails are tokens on Solana that you can use as boosts in the game for more efficient monster catching or sell to other players for SOL on the marketplace.',
-                'faq-3-title': 'Can I earn SOL?',
-                'faq-3-answer': 'Yes! Caught monsters allow you to create unique cocktail-tokens that can be sold to other players for SOL on the marketplace.',
-                'faq-4-title': 'What network does the project use?',
-                'faq-4-answer': 'Monster Cocktail runs on Solana Devnet, allowing you to test functionality without real money.',
-                'footer-desc': 'Game + Marketplace on Solana',
+                'faq-1-answer': 'Open the game and tap the drone to find a hunting zone. Catch the monsters with your hook, make cocktails in the converter and sell them at the café.',
+                'faq-2-title': 'What are cocktails for?',
+                'faq-2-answer': 'You sell them for coins. Customers at the café pay 60% more than the usual price for the one they ask for. Coins buy upgrades in the shop.',
+                'faq-3-title': 'Can I earn real money or crypto?',
+                'faq-3-answer': 'No. Coins exist only inside the game and cannot be bought, sold or withdrawn.',
+                'faq-4-title': 'Where is my progress saved?',
+                'faq-4-answer': 'On your device only. It does not move to another browser or phone, and clearing the site data erases it.',
+                'pill-1': '👾 1 monster',
+                'pill-2': '👾 2 monsters',
+                'pill-3': '👾 3 monsters',
+                'tag-1': '🎮 Free to play',
+                'tag-2': '🎨 Hand-drawn',
+                'tag-3': '🌐 In the browser',
+                'tag-4': '💾 Saves on your device',
+                'footer-desc': 'A hand-drawn monster hunt',
                 'footer-features': 'Features',
                 'footer-how': 'How It Works',
-                'footer-tokens': 'Tokens',
+                'footer-tokens': 'Cocktails',
                 'footer-about': 'About'
             },
             uk: {
                 'nav-features': 'Функції',
                 'nav-how': 'Як це працює',
-                'nav-tokens': 'Токени',
+                'nav-tokens': 'Коктейлі',
                 'nav-about': 'Про проект',
                 'hero-catch': 'Ловіть Монстрів',
                 'hero-create': 'Створюйте Коктейлі',
-                'hero-desc': 'Грайте в Monster Cocktail - захоплюючу гру на Solana! Ловіть монстрів, створюйте з них потужні коктейлі для бустів або продавайте їх іншим гравцям за SOL!',
+                'hero-desc': 'Мальоване полювання на монстрів просто у браузері. Ловіть монстрів гаком, робіть з них коктейлі та продавайте їх у власному кафе. Безкоштовно, без акаунта і гаманця.',
                 'btn-play-now': '🎮 Грати Зараз',
-                'btn-marketplace': '🛒 Маркетплейс',
-                'tokens-title': 'Наші Токени-Коктейлі',
-                'tokens-apple': 'Додає швидкості для швидшого переміщення по локації. Ідеальний для швидкого ловлення!',
-                'tokens-orange': 'Збільшує висоту стрибка для досягнення важкодоступних місць та монстрів.',
-                'tokens-grape': 'Збільшує кількість монстрів на локації. Більше монстрів = більше інгредієнтів!',
+                'tokens-title': 'Три коктейлі',
+                'tokens-apple': 'Вистачить одного монстра в конвертері. Простий напій, який коштує 10 монет.',
+                'tokens-orange': 'Два монстри дають міцнішу суміш. Коштує 25 монет.',
+                'tokens-grape': 'Три монстри, найкращий напій у меню. Коштує 50 монет.',
                 'features-title': 'Чому Monster Cocktail?',
-                'features-p2e-title': 'Play-to-Earn',
-                'features-p2e': 'Ловіть монстрів, створюйте коктейлі та заробіть SOL, продаючи їх на маркетплейсі!',
-                'features-secure-title': 'Безпечно',
-                'features-secure': 'Токени зберігаються на Solana blockchain. Гарантована безпека ваших активів.',
-                'features-econ-title': 'Економіка',
-                'features-econ': 'Повноцінний маркетплейс для торгівлі коктейлями за SOL. Торгуйте та заробляйте!',
+                'features-p2e-title': 'Три зони полювання',
+                'features-p2e': 'Почніть із Dusty Flats, а потім відкрийте Cactus Canyon і Bone Valley. Що складніша зона, то більший бонус за перемогу.',
+                'features-secure-title': 'Без реєстрації',
+                'features-secure': 'Без акаунта, гаманця і платежів. Прогрес зберігається на вашому пристрої.',
+                'features-econ-title': 'Кафе і магазин',
+                'features-econ': 'Відвідувачі-монстри доплачують за коктейль, який замовили. За монети можна купити довшу мотузку, швидший гак і швидший конвертер.',
                 'how-title': 'Як Це Працює',
                 'how-step1-title': 'Ловіть Монстрів',
                 'how-step1': 'Грайте в гру та ловіть монстрів, щоб отримати інгредієнти для коктейлів.',
                 'how-step2-title': 'Створюйте Коктейлі',
-                'how-step2': 'Використовуйте зловлені інгредієнти для створення потужних коктейлів-бустів.',
-                'how-step3-title': 'Продавайте або Використовуйте',
-                'how-step3': 'Активуйте коктейлі для бустів або продавайте їх іншим гравцям за SOL на маркетплейсі!',
+                'how-step2': 'Покладіть у конвертер одного, двох або трьох монстрів, щоб зробити коктейль.',
+                'how-step3-title': 'Продавайте та покращуйте',
+                'how-step3': 'Продавайте коктейлі відвідувачам кафе і купуйте покращення для наступного полювання.',
                 'about-title': 'Про Проект',
-                'about-subtitle': 'Monster Cocktail - це захоплююча гра на Solana з повноцінною економікою!',
-                'about-desc': 'Ловіть монстрів, збирайте інгредієнти та створюйте потужні коктейлі! Використовуйте їх для бустів в грі або продавайте на маркетплейсі іншим гравцям за SOL. Кожен коктейль - це унікальний токен на Solana blockchain з можливістю активної торгівлі та використання в грі.',
-                'about-spl-title': 'SPL Tokens',
-                'about-spl': 'Стандартні токени Solana',
-                'about-escrow-title': 'Escrow System',
-                'about-escrow': 'Безпечне зберігання',
-                'about-market-title': 'Real-time Market',
-                'about-market': 'Актуальні ціни',
-                'about-mobile-title': 'Mobile Friendly',
-                'about-mobile': 'Працює на всіх пристроях',
+                'about-subtitle': 'Monster Cocktail - безкоштовна мальована гра про полювання на монстрів і власне кафе.',
+                'about-desc': 'Відправте дрон шукати зону полювання, ловіть монстрів гаком і змішуйте з них коктейлі. Перемагайте щодня, щоб отримувати бонус за серію до 70 монет.',
+                'about-spl-title': 'Чотири монстри',
+                'about-spl': 'Кожен рухається по-своєму',
+                'about-escrow-title': 'Приватність',
+                'about-escrow': 'Гра нікуди не надсилає дані',
+                'about-market-title': 'Щоденна серія',
+                'about-market': 'Бонусні монети за першу перемогу дня',
+                'about-mobile-title': 'Сенсорне керування',
+                'about-mobile': 'Поверніть телефон горизонтально',
                 'cta-title': 'Почніть Грати Зараз',
-                'cta-desc': 'Приєднуйтесь до Monster Cocktail! Ловіть монстрів, створюйте коктейлі та заробіть SOL на маркетплейсі.',
+                'cta-desc': 'Зловіть першого монстра і відкрийте кафе.',
                 'btn-start-game': '🎮 Почати Гру',
-                'btn-marketplace2': '🛒 Маркетплейс',
-                'cta-wallet': 'Потрібен Phantom Wallet для підключення до гри та маркетплейсу',
+                'cta-wallet': 'Прогрес зберігається в цьому браузері. Очищення даних сайту його видалить.',
                 'faq-title': 'Часті Запитання',
                 'faq-1-title': 'Як грати в Monster Cocktail?',
-                'faq-1-answer': 'Підключіть Phantom Wallet до гри на app.monster-cocktail.com. Ловіть монстрів, збирайте інгредієнти та створюйте коктейлі для бустів або продавайте їх на маркетплейсі за SOL!',
-                'faq-2-title': 'Що таке коктейлі і як їх використовувати?',
-                'faq-2-answer': 'Коктейлі - це токени на Solana, які ви можете використовувати як бусти в грі для ефективнішого ловлення монстрів або продати іншим гравцям за SOL на маркетплейсі.',
-                'faq-3-title': 'Чи можу я заробляти SOL?',
-                'faq-3-answer': 'Так! Зловлені монстри дозволяють створювати унікальні коктейлі-токени, які можна продавати іншим гравцям за SOL на маркетплейсі.',
-                'faq-4-title': 'Яку мережу використовує проект?',
-                'faq-4-answer': 'Monster Cocktail працює на Solana Devnet, що дозволяє тестувати функціонал без реальних коштів.',
-                'footer-desc': 'Гра + Маркетплейс на Solana',
+                'faq-1-answer': 'Відкрийте гру і натисніть на дрон, щоб знайти зону полювання. Ловіть монстрів гаком, робіть коктейлі в конвертері та продавайте їх у кафе.',
+                'faq-2-title': 'Навіщо потрібні коктейлі?',
+                'faq-2-answer': 'Їх продають за монети. Відвідувачі кафе платять за замовлений коктейль на 60% більше. За монети купують покращення в магазині.',
+                'faq-3-title': 'Чи можна заробити справжні гроші або крипту?',
+                'faq-3-answer': 'Ні. Монети існують лише в грі, їх не можна купити, продати чи вивести.',
+                'faq-4-title': 'Де зберігається мій прогрес?',
+                'faq-4-answer': 'Лише на вашому пристрої. Він не переноситься в інший браузер чи телефон, а очищення даних сайту його видалить.',
+                'pill-1': '👾 1 монстр',
+                'pill-2': '👾 2 монстри',
+                'pill-3': '👾 3 монстри',
+                'tag-1': '🎮 Безкоштовно',
+                'tag-2': '🎨 Намальовано вручну',
+                'tag-3': '🌐 У браузері',
+                'tag-4': '💾 Збереження на пристрої',
+                'footer-desc': 'Мальоване полювання на монстрів',
                 'footer-features': 'Функції',
                 'footer-how': 'Як Це Працює',
-                'footer-tokens': 'Токени',
+                'footer-tokens': 'Коктейлі',
                 'footer-about': 'Про Проект'
             }
         };
@@ -531,7 +507,7 @@
 
         // Mobile menu toggle
         document.addEventListener('DOMContentLoaded', function () {
-            const menuButton = document.querySelector('button');
+            const menuButton = document.getElementById('menu-button');
             const nav = document.querySelector('nav');
 
             if (menuButton) {
@@ -539,6 +515,7 @@
                     nav.classList.toggle('hidden');
                     nav.classList.toggle('flex');
                     nav.classList.toggle('flex-col');
+                    nav.classList.toggle('space-x-8');
                     nav.classList.toggle('absolute');
                     nav.classList.toggle('top-20');
                     nav.classList.toggle('right-4');

@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 import connectDB from './config/db.js';
+import { checkConfig } from './config/check.js';
 import authRoutes from './routes/auth.js';
 import tokenRoutes from './routes/tokens.js';
 import marketplaceRoutes from './routes/marketplace.js';
@@ -14,6 +15,7 @@ const PORT = process.env.PORT || 3001;
 // Trust proxy - необхідно для роботи за nginx/reverse proxy
 app.set('trust proxy', 1);
 
+checkConfig();
 connectDB();
 
 app.use(cors({

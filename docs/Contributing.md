@@ -26,12 +26,13 @@ Coding style
   - Keep node trees tidy and named clearly
   - Use `CanvasLayer` for HUD overlays and scene-agnostic UI
 - Autoloads:
-  - Place globally-used systems here (Transitions, Inventory, Wallet/API/User, Music)
+  - Place globally-used systems here (Transitions, Inventory, Settings, Music, Sfx)
   - Avoid hard dependencies on scene tree nodes from singletons; use signals
 
 Testing
 - Manual testing via F5 for scene flows: Loading → Menu → Gameplay → Converter → Selling Spot → Back
-- Web export smoke test: confirm wallet connect button works (Phantom installed)
+- Automated: `godot --headless --path game res://tests/run_tests.tscn`
+- Web export smoke test: play one hunt, make and sell a cocktail, reload the page and check that progress is kept
 - Validate music switching when entering SearchGame, Converter, and Menu/Game scenes
 
 Documentation
@@ -44,12 +45,12 @@ Submitting changes
 3. Open a Pull Request with:
    - Summary of changes
    - Screenshots/GIFs (if UI)
-   - Checklist: scenes tested, wallet/web tested (if applicable)
+   - Checklist: scenes tested, web export tested (if applicable)
 4. Request review from a maintainer
 
 Release checklist
 - Project runs on Godot 4.7 desktop and web
-- Wallet connect/auth flow verified (web)
+- Progress survives a page reload (web)
 - Input Map covers keyboard + gamepad basics
 - Music transitions work across scenes
 - Docs updated (Architecture, Scenes, Systems, Networking, Inputs)

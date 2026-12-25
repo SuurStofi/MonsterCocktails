@@ -8,7 +8,11 @@ const BUYER = 'Buyer11111111111111111111111111111111111111';
 const ESCROW_ATA = 'EscrowAta111111111111111111111111111111111';
 const MINT = 'Mint111111111111111111111111111111111111111';
 
-const tx = ({ err = null, signer, instructions = [], inner = [] }) => ({
+const LISTED_AT = new Date('2026-12-01T12:00:00Z');
+const listedAtSeconds = LISTED_AT.getTime() / 1000;
+
+const tx = ({ err = null, signer, instructions = [], inner = [], blockTime = listedAtSeconds + 60 }) => ({
+  blockTime,
   meta: { err, innerInstructions: inner.length ? [{ index: 0, instructions: inner }] : [] },
   transaction: {
     message: {
@@ -57,7 +61,7 @@ const solTransfer = (lamports, source = BUYER, destination = SELLER) => ({
   parsed: { type: 'transfer', info: { source, destination, lamports } },
 });
 
-const payment = { fromAddress: BUYER, toAddress: SELLER, minLamports: solToLamports(0.5) };
+const payment = { fromAddress: BUYER, toAddress: SELLER, minLamports: solToLamports(0.5), notBefore: LISTED_AT };
 
 test('accepts a full payment, also when split or inner', () => {
   assert.equal(hasSolPayment(tx({ signer: BUYER, instructions: [solTransfer(500_000_000)] }), payment), true);
@@ -69,6 +73,14 @@ test('rejects short, failed, misdirected or unsigned payments', () => {
   assert.equal(hasSolPayment(tx({ err: 'x', signer: BUYER, instructions: [solTransfer(500_000_000)] }), payment), false);
   assert.equal(hasSolPayment(tx({ signer: BUYER, instructions: [solTransfer(500_000_000, BUYER, 'Someone')] }), payment), false);
   assert.equal(hasSolPayment(tx({ signer: 'Someone', instructions: [solTransfer(500_000_000)] }), payment), false);
+});
+
+test('rejects a payment made before the listing existed, or with no known time', () => {
+  const paidAt = (blockTime) => tx({ signer: BUYER, instructions: [solTransfer(500_000_000)], blockTime });
+  assert.equal(hasSolPayment(paidAt(listedAtSeconds - 3600), payment), false, 'an old transfer');
+  assert.equal(hasSolPayment(paidAt(null), payment), false, 'no block time');
+  assert.equal(hasSolPayment(paidAt(listedAtSeconds + 1), { ...payment, notBefore: undefined }), false, 'no listing time');
+  assert.equal(hasSolPayment(paidAt(listedAtSeconds - 5), payment), true, 'small clock difference is allowed');
 });
 
 test('price and amount conversions match the marketplace client', () => {

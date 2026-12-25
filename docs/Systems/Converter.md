@@ -41,7 +41,7 @@ sequenceDiagram
     C-->>UI: processing_started
     C->>C: animate piston until processing_time
     C-->>UI: cocktail_ready(name, sell_price)
-    UI->>Inv: process_cocktail(name)
+    UI->>Inv: collect_cocktail(name)
     Inv-->>UI: cocktail_added(name, count)
 ```
 
@@ -53,7 +53,7 @@ Chamber data and exports
 
 Integration with inventory
 - `GlobalInventory.transfer_monster_to_converter(name)` reduces inventory when added to chamber
-- `GlobalInventory.process_cocktail(name)` increases cocktail counts and/or coins
+- `GlobalInventory.collect_cocktail(name)` increases the cocktail count
 
 UI behaviors
 - `capacity_label` shows "x/y"
