@@ -75,7 +75,7 @@ Priorities:
   - The Phantom flow on mobile, which goes through the Phantom in-app browser.
 - [ ] **Screen layouts.** The game is built for 1920×1080 with `viewport` stretch. Check 4:3, 19.5:9 phones and the notch area. The currency display and the cocktail list overlap at the top right of the converter.
 - [ ] **Silence the console in release builds.** There are about 375 `print()` calls left. Wrap them in a small `Log` helper that only prints in debug builds, or turn stdout off for release.
-- [ ] **Set the version** in `project.godot` (still `1.2`), and show it in game. The café already shows "ver 1.2".
+- [x] **Set the version** in `project.godot` and show it in game. The café label (`selling-spot.tscn`) is separate: change both.
 
 ## 5. Saving and data (P1)
 
