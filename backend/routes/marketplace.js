@@ -6,13 +6,20 @@ import Listing from '../models/Listing.js';
 import User from '../models/User.js';
 import { transferFromEscrow, getEscrowInfoForMint, getParsedTransaction, getOrCreateAssociatedTokenAccount } from '../utils/solana.js';
 import { hasTokenDeposit, hasSolPayment, solToLamports, tokensToRaw } from '../utils/verify.js';
+import { UnknownOutcomeError } from '../utils/send.js';
 
 const router = express.Router();
 
+// Query values can also arrive as objects (?seller[$ne]=x), so only known values and plain
+// strings are passed on to the database.
+const SORT_FIELDS = ['createdAt', 'price', 'amount'];
+const LISTING_STATUSES = ['active', 'pending', 'sold', 'cancelled'];
+
 router.get('/listings', optionalAuth, async (req, res) => {
   try {
-    const { tokenType, seller, sortBy = 'createdAt', order = 'desc' } = req.query;
-    
+    const { tokenType, seller, order = 'desc' } = req.query;
+    const sortBy = SORT_FIELDS.includes(req.query.sortBy) ? req.query.sortBy : 'createdAt';
+
     const query = { status: 'active' };
     
     if (tokenType) {
@@ -23,6 +30,9 @@ router.get('/listings', optionalAuth, async (req, res) => {
     }
     
     if (seller) {
+      if (typeof seller !== 'string') {
+        return res.status(400).json({ error: 'Invalid seller' });
+      }
       query.seller = seller;
     }
 
@@ -185,12 +195,26 @@ router.delete('/listings/:id', authenticateToken, async (req, res) => {
     if (claimed.depositSignature) {
       try {
         claimed.deliverySignature = await transferFromEscrow(claimed.tokenMint, walletAddress, Number(claimed.amount));
-        await claimed.save();
       } catch (transferError) {
         console.error('Escrow refund error:', transferError);
+        if (transferError instanceof UnknownOutcomeError) {
+          // The tokens may already be back with the seller. Reopening the listing would let them
+          // be paid out of escrow a second time, so it waits for a manual check instead.
+          await Listing.updateOne(
+            { _id: claimed._id },
+            { $set: { status: 'pending', deliverySignature: transferError.signature, updatedAt: new Date() } }
+          );
+          return res.status(502).json({
+            error: 'The refund was sent but not confirmed yet. Check your wallet; contact support if the tokens do not arrive.',
+            refundSignature: transferError.signature,
+          });
+        }
         await Listing.updateOne({ _id: claimed._id }, { $set: { status: 'active', updatedAt: new Date() } });
         return res.status(500).json({ error: 'Could not return your tokens from escrow. The listing is still active.' });
       }
+      // Outside the try block: the tokens are already returned, so a database error here must
+      // not reopen the listing.
+      await claimed.save();
     }
 
     res.json({
@@ -279,6 +303,7 @@ router.post(
         fromAddress: walletAddress,
         toAddress: listing.seller,
         minLamports: solToLamports(listing.price),
+        notBefore: listing.createdAt,
       });
 
       if (!paid) {
@@ -303,6 +328,9 @@ router.post(
       } catch (transferError) {
         // Payment is verified, so keep the listing as pending for a manual retry instead of reopening it.
         console.error('Escrow transfer error:', transferError);
+        if (transferError instanceof UnknownOutcomeError) {
+          await Listing.updateOne({ _id: claimed._id }, { $set: { deliverySignature: transferError.signature } });
+        }
         return res.status(500).json({ error: 'Payment received, but token delivery failed. It will be retried; contact support with your transaction signature.' });
       }
 
@@ -333,7 +361,7 @@ router.post(
 router.get('/my-listings', authenticateToken, async (req, res) => {
   try {
     const { walletAddress } = req.user;
-    const status = req.query.status || 'active';
+    const status = LISTING_STATUSES.includes(req.query.status) ? req.query.status : 'active';
 
     const listings = await Listing.find({
       seller: walletAddress,

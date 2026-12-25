@@ -9,6 +9,14 @@ const allInstructions = (parsedTx) => {
 
 const succeeded = (parsedTx) => Boolean(parsedTx) && parsedTx.meta && parsedTx.meta.err === null;
 
+// Block times are whole seconds and may run slightly behind the server clock.
+const CLOCK_SLACK_SECONDS = 30;
+
+const madeSince = (parsedTx, notBefore) => {
+  const earliest = new Date(notBefore).getTime() / 1000 - CLOCK_SLACK_SECONDS;
+  return Number.isFinite(earliest) && Number.isFinite(parsedTx.blockTime) && parsedTx.blockTime >= earliest;
+};
+
 const signers = (parsedTx) =>
   (parsedTx?.transaction?.message?.accountKeys || [])
     .filter((key) => key.signer)
@@ -42,9 +50,12 @@ export const hasTokenDeposit = (parsedTx, { ownerAddress, destinationTokenAccoun
 /**
  * True when the transaction succeeded, was signed by `fromAddress`, and moves at least
  * `minLamports` SOL from `fromAddress` to `toAddress` with system-program transfers.
+ * Payments made before `notBefore` (a Date) do not count: otherwise any old transfer from the
+ * buyer to the seller could be used to take a new listing without paying for it.
  */
-export const hasSolPayment = (parsedTx, { fromAddress, toAddress, minLamports }) => {
+export const hasSolPayment = (parsedTx, { fromAddress, toAddress, minLamports, notBefore }) => {
   if (!succeeded(parsedTx)) return false;
+  if (!madeSince(parsedTx, notBefore)) return false;
   if (!signers(parsedTx).includes(fromAddress)) return false;
 
   const paid = allInstructions(parsedTx)

@@ -9,10 +9,8 @@
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js",
-    "create-tokens": "node create-tokens.js",
-    "check-setup": "node check-setup.js",
     "test": "node --test test/*.test.js",
-    "test:integration": "node --experimental-test-module-mocks --test test/integration.test.mjs"
+    "test:integration": "node --experimental-test-module-mocks --test test/integration.test.mjs test/marketplace.integration.test.mjs"
   },
   "dependencies": {
     "@solana/spl-token": "^0.4.1",

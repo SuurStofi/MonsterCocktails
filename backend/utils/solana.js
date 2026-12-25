@@ -1,4 +1,4 @@
-import { PublicKey, Transaction, sendAndConfirmTransaction } from '@solana/web3.js';
+import { PublicKey, Transaction } from '@solana/web3.js';
 import {
   getAssociatedTokenAddress,
   createAssociatedTokenAccountInstruction,
@@ -8,6 +8,7 @@ import {
   getMint,
 } from '@solana/spl-token';
 import { getSolanaConnection, getAuthorityKeypair } from '../config/solana.js';
+import { sendAndSettle } from './send.js';
 
 export const getOrCreateAssociatedTokenAccount = async (mint, owner) => {
   const connection = getSolanaConnection();
@@ -84,13 +85,7 @@ export const mintTokensToPlayer = async (mintAddress, playerAddress, amount) => 
     )
   );
   
-  const signature = await sendAndConfirmTransaction(
-    connection,
-    transaction,
-    [authority]
-  );
-  
-  return signature;
+  return sendAndSettle(connection, transaction, authority);
 };
 
 // Send tokens out of the escrow account (owned by the authority) to `recipientAddress`.
@@ -125,7 +120,7 @@ export const transferFromEscrow = async (mintAddress, recipientAddress, amount) 
     )
   );
 
-  return sendAndConfirmTransaction(connection, transaction, [authority]);
+  return sendAndSettle(connection, transaction, authority);
 };
 
 // Kept for older imports.
@@ -165,7 +160,10 @@ export const getEscrowInfoForMint = async (mintAddress) => {
   };
 };
 
+// Strings only: PublicKey also accepts numbers, arrays and some objects, which created junk
+// users or server errors when sent in a request body.
 export const isValidSolanaAddress = (address) => {
+  if (typeof address !== 'string') return false;
   try {
     new PublicKey(address);
     return true;
