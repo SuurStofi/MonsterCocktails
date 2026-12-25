@@ -12,6 +12,9 @@ All changes since build 1.2 (`monkok_31_10_25`, 31 Oct 2025).
 - **Missing sun in the hunt.** The export left out `sun3.png`, which the hunt scene uses.
 - The coin counter no longer prints two log lines for every node added to the menu and loading screens.
 
+### Removed
+- "Use in Game" in the sell menu. It destroyed the cocktail and gave nothing for it.
+
 ### Added
 - Tests for pausing and for the sell menu (32 tests).
 

@@ -146,18 +146,6 @@ func _on_menu_action_confirmed(cocktail_name: String, action: String):
 				print("❌ Failed to sell ", cocktail_name)
 				if cocktail_menu:
 					cocktail_menu._hide_loading()
-				
-		"use":
-			var success = GlobalInventory.use_cocktail(cocktail_name)
-			if success:
-				print("✅ Used ", cocktail_name, " in game!")
-				if cocktail_menu:
-					cocktail_menu._hide_loading()
-					cocktail_menu._close_menu()
-			else:
-				print("❌ Failed to use ", cocktail_name)
-				if cocktail_menu:
-					cocktail_menu._hide_loading()
 
 # Sell one cocktail for coins
 func _sell_for_coins(cocktail_name: String) -> bool:
