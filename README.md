@@ -105,7 +105,7 @@ Cloud save: a logged-in client can back up its progress with `GET`/`PUT /game/sa
 
 Marketplace: a listing needs the seller's escrow deposit signature, and a purchase needs the buyer's SOL payment signature. Both are checked on chain and can be used once, and a payment made before the listing existed does not count.
 
-Listings with the status `pending` need a person: a token transfer failed, or its result is unknown. The signature is stored in `deliverySignature` before the transfer is sent, so look it up in a Solana explorer first and send again only if that transaction failed or never landed. No signature means nothing was sent. With a `buyer` the tokens belong to the buyer, without one it is a refund to the seller. A buyer who paid but lost the listing to someone else (error 409) is not recorded: ask for their payment signature.
+Listings with the status `pending` need a person: a token transfer failed, or its result is unknown. The signature is stored in `deliverySignature` before the transfer is sent, so look it up in a Solana explorer first. Send again only if that transaction failed, or is still not there after 5 minutes. No signature means nothing was sent, except on listings that became `pending` before 1.3.2: for those, check the escrow account's history first. With a `buyer` the tokens belong to the buyer, without one it is a refund to the seller. A buyer who paid but lost the listing to someone else (error 400 or 409) is not recorded: ask for their payment signature.
 
 Never commit `.env` or keypair files. The root `.gitignore` ignores `*.json` for this reason (except `package.json`, `package-lock.json`, `tsconfig.json` and the Godot project's files).
 
