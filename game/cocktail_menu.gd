@@ -16,7 +16,8 @@ var loading_label: Label = null
 
 func _ready():
 	# Make it fullscreen overlay
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# (offsets too: the anchors alone keep the size it had before, which is zero)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 	
@@ -175,10 +176,6 @@ func show_menu(cocktail: String):
 	cocktail_name = cocktail
 	_show_main_menu()
 	visible = true
-	
-	# Center panel
-	var viewport_size = get_viewport_rect().size
-	panel.position = (viewport_size - panel.size) / 2
 
 func _show_main_menu():
 	menu_container.visible = true
