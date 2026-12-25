@@ -48,10 +48,13 @@ func _process(_delta: float) -> void:
 # --- phones held upright -------------------------------------------------
 # The game is landscape only. On a portrait screen, cover it with a "turn sideways" note.
 var _rotate_layer: CanvasLayer = null
+var _paused_before_rotate := false
 
 func _check_orientation() -> void:
 	var size := DisplayServer.window_get_size()
-	var portrait := size.y > size.x * 1.1
+	_set_portrait(size.y > size.x * 1.1)
+
+func _set_portrait(portrait: bool) -> void:
 	if portrait and _rotate_layer == null:
 		_rotate_layer = CanvasLayer.new()
 		_rotate_layer.layer = 120
@@ -68,12 +71,13 @@ func _check_orientation() -> void:
 		UiStyle.style_label(label, 90)
 		_rotate_layer.add_child(label)
 		add_child(_rotate_layer)
+		_paused_before_rotate = get_tree().paused
 		get_tree().paused = true
 	elif not portrait and _rotate_layer != null:
 		_rotate_layer.queue_free()
 		_rotate_layer = null
-		if not is_open():
-			get_tree().paused = false
+		# A hint, the pause menu or the settings may have been open before
+		get_tree().paused = _paused_before_rotate
 
 # --- audio ---------------------------------------------------------------
 

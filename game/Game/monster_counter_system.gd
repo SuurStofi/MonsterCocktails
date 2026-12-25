@@ -118,7 +118,8 @@ func _show_congrats_panel():
 	if congrats_panel:
 		congrats_panel.visible = true
 		_show_reward(reward)
-	await get_tree().create_timer(congrats_delay).timeout
+	# Stops while paused: changing scene during a pause would freeze the loading screen
+	await get_tree().create_timer(congrats_delay, false).timeout
 	_return_to_scene()
 
 # Coins won on the congrats panel: zone bonus, plus the streak bonus for the first win of the day

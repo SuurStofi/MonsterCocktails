@@ -42,9 +42,9 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
-		if get_tree().paused:
+		if visible:
 			close()
-		else:
+		elif not get_tree().paused:  # already paused: a hint is open, leave it alone
 			open()
 		get_viewport().set_input_as_handled()  # Mark as handled to prevent bubbling
 
